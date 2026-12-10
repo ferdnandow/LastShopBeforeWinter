@@ -27,6 +27,13 @@ public class SpriteAnimation : MonoBehaviour
         }
     }
 
+    // Lets another script (Item) move the animation to a different renderer
+    public void SetRenderer(SpriteRenderer renderer)
+    {
+        sr = renderer;
+        if (frames != null && frames.Length > 0) sr.sprite = frames[index];
+    }
+
     void Update()
     {
         if (frames == null || frames.Length < 2 || fps <= 0f) return;

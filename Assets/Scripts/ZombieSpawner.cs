@@ -91,6 +91,8 @@ public class ZombieSpawner : MonoBehaviour
         {
             pos = GridMap.Instance.CellCenter(GridMap.Instance.NearestWalkable(door.position));
         }
+        Door doorAnim = door.GetComponent<Door>();
+        if (doorAnim != null) doorAnim.OpenFor(1.2f);
         Instantiate(zombiePrefab, pos, Quaternion.identity, transform);
         ZombieCount++;
     }

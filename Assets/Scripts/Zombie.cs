@@ -18,8 +18,8 @@ public class Zombie : MonoBehaviour
     public float wanderSpeed = 1.3f;
 
     [Header("Senses")]
-    public float sightRange = 6f;        // tiles
-    public float searchTime = 2.5f;      // seconds it looks around after losing you
+    public float sightRange = 10f;       // tiles
+    public float searchRadius = 3f;      // after losing you it keeps searching around that spot
     public float wanderRadius = 6f;
 
     public State CurrentState { get; private set; } = State.Wander;
@@ -31,8 +31,8 @@ public class Zombie : MonoBehaviour
 
     private List<Vector3> path = new List<Vector3>();
     private int pathIndex;
-    private float waitTimer;
     private Vector3 lastSeen;
+    private bool seesPlayer;
 
     void Awake()
     {
@@ -63,7 +63,8 @@ public class Zombie : MonoBehaviour
         if (map == null || map.target == null) return;
         if (GameManager.Instance != null && !GameManager.Instance.IsPlaying) return;
 
-        if (CanSeePlayer())
+        seesPlayer = CanSeePlayer();
+        if (seesPlayer)
         {
             lastSeen = map.target.position;
             if (CurrentState != State.Chase)
@@ -82,12 +83,15 @@ public class Zombie : MonoBehaviour
                 break;
 
             case State.Investigate:
-            case State.Wander:
+                // Reached the spot: keep searching close by, never stand still
                 if (pathIndex >= path.Count)
                 {
-                    waitTimer -= Time.deltaTime;
-                    if (waitTimer <= 0f) PickWanderSpot();
+                    GoTo(GridMap.Instance.RandomWalkableNear(transform.position, searchRadius), State.Wander);
                 }
+                break;
+
+            case State.Wander:
+                if (pathIndex >= path.Count) PickWanderSpot();
                 break;
         }
     }
@@ -97,22 +101,36 @@ public class Zombie : MonoBehaviour
         GridMap map = GridMap.Instance;
         if (map == null || map.target == null) return;
 
-        Vector2 goal = rb.position;
-        float moveSpeed = wanderSpeed;
+        Vector2 newPos = rb.position;
 
-        if (CurrentState == State.Chase)
+        if (CurrentState == State.Chase && seesPlayer)
         {
-            moveSpeed = speed;
-            goal = map.SameCellAsTarget(transform.position) ? map.target.position : map.NextStep(transform.position);
+            // Nothing in the way: run straight at the player
+            newPos = Vector2.MoveTowards(rb.position, map.target.position, speed * Time.fixedDeltaTime);
         }
-        else if (pathIndex < path.Count)
+        else
         {
-            moveSpeed = CurrentState == State.Investigate ? investigateSpeed : wanderSpeed;
-            goal = path[pathIndex];
-            if (Vector2.Distance(rb.position, goal) < 0.05f) pathIndex++;
+            // Follow the path. Leftover movement carries on to the next tile,
+            // so the zombie never stops for a frame at a tile centre.
+            float budget = (CurrentState == State.Investigate ? investigateSpeed :
+                            CurrentState == State.Chase ? speed : wanderSpeed) * Time.fixedDeltaTime;
+            while (budget > 0f && pathIndex < path.Count)
+            {
+                Vector2 next = path[pathIndex];
+                float d = Vector2.Distance(newPos, next);
+                if (d <= budget)
+                {
+                    newPos = next;
+                    budget -= d;
+                    pathIndex++;
+                }
+                else
+                {
+                    newPos = Vector2.MoveTowards(newPos, next, budget);
+                    budget = 0f;
+                }
+            }
         }
-
-        Vector2 newPos = Vector2.MoveTowards(rb.position, goal, moveSpeed * Time.fixedDeltaTime);
         if (sr != null && Mathf.Abs(newPos.x - rb.position.x) > 0.001f)
         {
             sr.flipX = newPos.x < rb.position.x;
@@ -140,7 +158,6 @@ public class Zombie : MonoBehaviour
     {
         path = GridMap.Instance.FindPath(transform.position, target);
         pathIndex = 0;
-        waitTimer = state == State.Investigate ? searchTime : Random.Range(0.5f, 2f);
         SetState(state);
     }
 
