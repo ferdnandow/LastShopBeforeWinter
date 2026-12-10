@@ -11,6 +11,11 @@ public class ZombieSpawner : MonoBehaviour
     public float startInterval = 30f;
     public float minInterval = 5f;
 
+    // Zombies already in the shop when the game starts, a few seconds apart
+    public int zombiesAtStart = 2;
+    public float startGap = 3f;
+    int startLeft;
+
     public float Interval { get; private set; }
     public float TimeToNext { get; private set; }
     public int ZombieCount { get; private set; }
@@ -29,10 +34,34 @@ public class ZombieSpawner : MonoBehaviour
     {
         Interval = startInterval;
         TimeToNext = Interval;
+        startLeft = zombiesAtStart;
+        if (startLeft > 0)
+        {
+            Spawn();
+            startLeft--;
+        }
+        if (startLeft > 0)
+        {
+            InvokeRepeating(nameof(SpawnStartZombie), startGap, startGap);
+        }
+    }
+
+    void SpawnStartZombie()
+    {
+        Spawn();
+        startLeft--;
+        if (startLeft <= 0)
+        {
+            CancelInvoke(nameof(SpawnStartZombie));
+        }
     }
 
     void Update()
     {
+        if (zombiePrefab == null)
+        {
+            return;
+        }
         TimeToNext -= Time.deltaTime;
         if (TimeToNext <= 0f)
         {
@@ -51,6 +80,12 @@ public class ZombieSpawner : MonoBehaviour
 
     void Spawn()
     {
+        if (zombiePrefab == null)
+        {
+            Debug.LogError("ZombieSpawner: no zombie prefab set");
+            enabled = false;
+            return;
+        }
         Vector3 pos = door.position;
         if (GridMap.Instance != null)
         {

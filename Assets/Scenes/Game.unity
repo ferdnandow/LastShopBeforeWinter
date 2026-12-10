@@ -11064,7 +11064,7 @@ MonoBehaviour:
     count: 3
   - prefab: {fileID: 1140000001, guid: 5e93817ffabd482393eb98187d5a4013, type: 3}
     count: 3
-  canPrefab: {fileID: 5, guid: d38dd13994d446b19d92cc33d9bc3186, type: 3}
+  canPrefab: {fileID: 1140000001, guid: d38dd13994d446b19d92cc33d9bc3186, type: 3}
   cansAtStart: 6
   itemsAtStart: 6
   minInterval: 6
@@ -11242,10 +11242,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: da1508b9db54441e8bf2589d49d40fd0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ZombieSpawner
-  zombiePrefab: {fileID: 6, guid: ba3695a81ffe4d5d87ab207459eebc3e, type: 3}
+  zombiePrefab: {fileID: 1140000001, guid: ba3695a81ffe4d5d87ab207459eebc3e, type: 3}
   door: {fileID: 474659671}
   startInterval: 30
   minInterval: 5
+  zombiesAtStart: 2
+  startGap: 3
 --- !u!114 &1930000001
 MonoBehaviour:
   m_ObjectHideFlags: 0
