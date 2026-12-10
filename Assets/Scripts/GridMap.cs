@@ -121,6 +121,11 @@ public class GridMap : MonoBehaviour
         return best;
     }
 
+    public bool IsWalkable(Vector3 worldPos)
+    {
+        return walkable.Contains(floor.WorldToCell(worldPos));
+    }
+
     // True if nothing blocks the straight line between a and b (shelves block sight)
     public bool HasLineOfSight(Vector3 a, Vector3 b)
     {

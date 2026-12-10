@@ -157,9 +157,10 @@ public static class UIBuilder
         "A heavy bag slows you down: 0-5 kg normal, 5-10 kg 80%, 10-15 kg 60%. Max 15 kg.\n" +
         "Empty cans on the floor are traps: step on one and every zombie hears it.\n" +
         "Energy drink: no points, but 3 seconds of extra speed. New ones keep appearing.\n" +
-        "The rarest items (sleeping bag, jacket, medicine) appear near the zombie door.\n\n" +
+        "The rarest items (sleeping bag, jacket, medicine) appear near the zombie door.\n" +
+        "Medicine gives you 1 extra life: a zombie hit uses it instead of killing you.\n\n" +
         "<b><color=#FF8080>YOU LOSE IF</color></b>\n" +
-        "a zombie touches you, time runs out, or you leave with less than 100 points.";
+        "a zombie touches you with no lives left, time runs out, or you leave with less than 100 points.";
 }
 
 // Short messages at the bottom of the screen ("+20 Boots", "CLANG!")

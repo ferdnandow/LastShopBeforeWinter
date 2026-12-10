@@ -11,7 +11,7 @@ public class GameUI : MonoBehaviour
     Backpack bag;
     ZombieSpawner zombies;
 
-    Text pointsText, bagText, timeText, zombieText;
+    Text pointsText, bagText, timeText, livesText, zombieText;
     Text promptText, messageText;
     float messageTimer;
 
@@ -60,9 +60,10 @@ public class GameUI : MonoBehaviour
         rt.offsetMin = new Vector2(0f, -70f);
         rt.offsetMax = Vector2.zero;
 
-        pointsText = HudText(bar.transform, 0.12f);
-        bagText = HudText(bar.transform, 0.38f);
-        timeText = HudText(bar.transform, 0.63f);
+        pointsText = HudText(bar.transform, 0.10f);
+        bagText = HudText(bar.transform, 0.32f);
+        timeText = HudText(bar.transform, 0.52f);
+        livesText = HudText(bar.transform, 0.67f);
         zombieText = HudText(bar.transform, 0.86f);
 
         promptText = UIBuilder.Label(root, "", 34, TextAnchor.MiddleCenter, UIBuilder.TextColor);
@@ -79,7 +80,7 @@ public class GameUI : MonoBehaviour
         RectTransform rt = t.rectTransform;
         rt.anchorMin = new Vector2(x, 0f);
         rt.anchorMax = new Vector2(x, 1f);
-        rt.sizeDelta = new Vector2(480f, 0f);
+        rt.sizeDelta = new Vector2(420f, 0f);
         rt.anchoredPosition = Vector2.zero;
         return t;
     }
@@ -113,6 +114,8 @@ public class GameUI : MonoBehaviour
         int seconds = Mathf.FloorToInt(game.TimeLeft % 60f);
         string timeColor = game.TimeLeft <= 60f ? "#FF8070" : "#FFFFFF";
         timeText.text = "TIME  <color=" + timeColor + ">" + minutes + ":" + seconds.ToString("00") + "</color>";
+
+        livesText.text = "LIVES  <color=" + (bag.Lives > 0 ? "#FFD25A" : "#FFFFFF") + ">" + bag.Lives + "</color>";
 
         if (zombies != null)
         {
@@ -166,7 +169,7 @@ public class GameUI : MonoBehaviour
         howToGroup = UIBuilder.Panel(pauseGroup.transform, "How To Play", UIBuilder.PanelColor).gameObject;
         Text howTitle = UIBuilder.Label(howToGroup.transform, "HOW TO PLAY", 72, TextAnchor.MiddleCenter, UIBuilder.Ice);
         UIBuilder.Place(howTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -110), new Vector2(1200, 100));
-        Text body = UIBuilder.Label(howToGroup.transform, UIBuilder.HowToPlayText, 30, TextAnchor.UpperCenter, UIBuilder.TextColor);
+        Text body = UIBuilder.Label(howToGroup.transform, UIBuilder.HowToPlayText, 28, TextAnchor.UpperCenter, UIBuilder.TextColor);
         body.supportRichText = true;
         UIBuilder.Place(body.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1600, 700));
         howBackButton = UIBuilder.MakeButton(howToGroup.transform, "BACK", HideHowToPlay);

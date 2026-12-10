@@ -15,6 +15,9 @@ public class Item : MonoBehaviour
     [Tooltip("Only for the energy drink: seconds of extra speed. Leave 0 for normal items.")]
     public float speedBoostSeconds = 0f;
 
+    [Tooltip("Only for medicine: extra lives it gives (after playtest: one hit was too punishing)")]
+    public int extraLives = 0;
+
     [Tooltip("Glow around the item in the dark, coloured by rarity")]
     public bool glow = true;
 

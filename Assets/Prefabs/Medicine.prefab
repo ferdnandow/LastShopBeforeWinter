@@ -157,3 +157,4 @@ MonoBehaviour:
   noise: 2
   rarity: 2
   speedBoostSeconds: 0
+  extraLives: 1

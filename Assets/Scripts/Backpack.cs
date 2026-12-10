@@ -21,6 +21,13 @@ public class Backpack : MonoBehaviour
     public int Points { get; private set; }
     public float Weight { get; private set; }
     public int ItemsTaken { get; private set; }
+    public int Lives { get; private set; }
+
+    [Header("Extra life")]
+    public float invincibleTime = 2f;
+    public bool IsInvincible => invincibleTimer > 0f;
+    private float invincibleTimer;
+    private SpriteRenderer sr;
     public float SpeedPercent => SpeedForWeight(Weight) * 100f;
 
     // The HUD can listen to this to update the text
@@ -31,10 +38,18 @@ public class Backpack : MonoBehaviour
     void Awake()
     {
         movement = GetComponent<PlayerMovement>();
+        sr = GetComponent<SpriteRenderer>();
     }
 
     void Update()
     {
+        // Blink while invincible after losing a life
+        if (invincibleTimer > 0f)
+        {
+            invincibleTimer -= Time.deltaTime;
+            if (sr != null) sr.enabled = invincibleTimer <= 0f || Mathf.Repeat(invincibleTimer, 0.2f) > 0.1f;
+        }
+
         Keyboard k = Keyboard.current;
         if (k == null) return;
         if (GameManager.Instance != null && !GameManager.Instance.IsPlaying) return;
@@ -60,6 +75,10 @@ public class Backpack : MonoBehaviour
         Points += item.points;
         Weight += item.weight;
         ItemsTaken++;
+        if (item.extraLives > 0)
+        {
+            Lives += item.extraLives;
+        }
 
         movement.SetSpeedMultiplier(SpeedForWeight(Weight));
         if (item.speedBoostSeconds > 0f)
@@ -71,10 +90,24 @@ public class Backpack : MonoBehaviour
 
         Debug.Log("Took " + item.itemName + " | Points: " + Points + " | Weight: " + Weight + " kg");
         string msg = item.points > 0 ? "+" + item.points + " " + item.itemName : item.itemName + ": speed boost!";
+        if (item.extraLives > 0) msg += "  +1 LIFE";
         HudMessage.Show(msg + "  (" + item.noise.ToString().ToLower() + " noise)", HudMessage.Good);
 
         Destroy(item.gameObject);
         OnChanged?.Invoke();
+    }
+
+    // Called when a zombie touches the player. Returns true if a life saved them.
+    public bool TryUseLife()
+    {
+        if (IsInvincible) return true;
+        if (Lives <= 0) return false;
+
+        Lives--;
+        invincibleTimer = invincibleTime;
+        HudMessage.Show("The medicine saved you! Run!", HudMessage.Gold);
+        OnChanged?.Invoke();
+        return true;
     }
 
     // Used by the HUD to show "E - pick up ..."

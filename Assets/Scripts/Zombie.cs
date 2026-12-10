@@ -33,6 +33,7 @@ public class Zombie : MonoBehaviour
     private int pathIndex;
     private Vector3 lastSeen;
     private bool seesPlayer;
+    private float stunTimer;
 
     void Awake()
     {
@@ -62,6 +63,13 @@ public class Zombie : MonoBehaviour
         GridMap map = GridMap.Instance;
         if (map == null || map.target == null) return;
         if (GameManager.Instance != null && !GameManager.Instance.IsPlaying) return;
+
+        if (stunTimer > 0f)
+        {
+            stunTimer -= Time.deltaTime;
+            seesPlayer = false;
+            return;
+        }
 
         seesPlayer = CanSeePlayer();
         if (seesPlayer)
@@ -102,6 +110,7 @@ public class Zombie : MonoBehaviour
         if (map == null || map.target == null) return;
 
         Vector2 newPos = rb.position;
+        if (stunTimer > 0f) return;
 
         if (CurrentState == State.Chase && seesPlayer)
         {
@@ -176,11 +185,41 @@ public class Zombie : MonoBehaviour
         }
     }
 
-    void OnTriggerEnter2D(Collider2D other)
+    // Stay (not Enter) so a zombie still standing on the player hits again
+    // after the invincibility from a life runs out
+    void OnTriggerStay2D(Collider2D other)
     {
-        if (other.GetComponent<Backpack>() != null && GameManager.Instance != null)
+        Backpack bag = other.GetComponent<Backpack>();
+        if (bag == null || GameManager.Instance == null || !GameManager.Instance.IsPlaying) return;
+
+        if (bag.IsInvincible) return;
+        if (bag.TryUseLife())
         {
-            GameManager.Instance.Lose("A zombie got you!");
+            KnockBack(other.transform.position);
+            return;
         }
+        GameManager.Instance.Lose("A zombie got you!");
+    }
+
+    // Pushed away from the player and dazed for a moment
+    void KnockBack(Vector3 from)
+    {
+        Vector2 away = ((Vector2)transform.position - (Vector2)from).normalized;
+        if (away == Vector2.zero) away = Vector2.left;
+        GridMap map = GridMap.Instance;
+        for (float d = 1.5f; d > 0.2f; d -= 0.25f)
+        {
+            Vector2 target = (Vector2)transform.position + away * d;
+            if (map == null || map.IsWalkable(target))
+            {
+                rb.position = target;
+                transform.position = target;
+                break;
+            }
+        }
+        stunTimer = 1.5f;
+        path.Clear();
+        pathIndex = 0;
+        SetState(State.Investigate);
     }
 }
