@@ -25,6 +25,10 @@ public class ItemSpawner : MonoBehaviour
     [Header("Items (CA1 counts)")]
     public List<Entry> items = new List<Entry>();
 
+    [Header("Traps")]
+    public CanTrap canPrefab;
+    public int cansAtStart = 6;
+
     [Header("Timing")]
     public int itemsAtStart = 6;
     public float minInterval = 6f;
@@ -33,7 +37,7 @@ public class ItemSpawner : MonoBehaviour
     public float[] veryRareTimes = { 40f, 100f, 160f };
 
     [Header("Placement")]
-    public float dangerRadius = 7f;        // very rare items: this close to the zombie door
+    public float dangerRadius = 9f;        // very rare items: this close to the zombie door
     public float minDistanceFromPlayer = 3f;
     public float minDistanceFromExit = 2f;
 
@@ -57,6 +61,18 @@ public class ItemSpawner : MonoBehaviour
         }
         Shuffle(normal);
         Shuffle(veryRare);
+
+        // Empty cans on the floor (CA1 traps)
+        if (canPrefab != null)
+        {
+            for (int i = 0; i < cansAtStart; i++)
+            {
+                Vector3? cell = PickCell(false);
+                if (cell == null) break;
+                usedCells.Add(cell.Value);
+                Instantiate(canPrefab, cell.Value, Quaternion.identity, transform);
+            }
+        }
 
         StartCoroutine(SpawnNormal(normal));
         StartCoroutine(SpawnVeryRare(veryRare));

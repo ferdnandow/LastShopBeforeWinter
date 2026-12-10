@@ -34,6 +34,7 @@ public class Backpack : MonoBehaviour
     {
         Keyboard k = Keyboard.current;
         if (k == null) return;
+        if (GameManager.Instance != null && !GameManager.Instance.IsPlaying) return;
 
         if (k.eKey.wasPressedThisFrame)
         {

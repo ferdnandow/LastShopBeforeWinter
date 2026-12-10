@@ -1,0 +1,15 @@
+using UnityEngine;
+
+// Empty can on the floor. Stepping on it makes high noise and it disappears.
+// No points, doesn't go in the backpack.
+public class CanTrap : MonoBehaviour
+{
+    void OnTriggerEnter2D(Collider2D other)
+    {
+        if (other.GetComponent<Backpack>() == null) return;
+
+        Noise.Make(NoiseLevel.High);
+        Debug.Log("You kicked an empty can! (high noise)");
+        Destroy(gameObject);
+    }
+}
