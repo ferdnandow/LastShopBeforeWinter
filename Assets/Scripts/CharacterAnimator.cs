@@ -1,7 +1,7 @@
 using UnityEngine;
 
 // Shows the right sprite for the direction the character is walking:
-// front (down), back (up) and side (right; flipped for left).
+// front (down), back (up), right, and left (or right flipped if no left frames).
 // Each direction can have several frames for the walk cycle.
 // If a list is empty the sprite is left alone.
 [RequireComponent(typeof(SpriteRenderer))]
@@ -10,6 +10,8 @@ public class CharacterAnimator : MonoBehaviour
     public Sprite[] walkDown;    // facing the camera
     public Sprite[] walkUp;      // back to the camera
     public Sprite[] walkSide;    // facing right
+    [Tooltip("Optional. If empty, walkSide is flipped for walking left.")]
+    public Sprite[] walkLeft;
     public float fps = 6f;
 
     private SpriteRenderer sr;
@@ -36,8 +38,10 @@ public class CharacterAnimator : MonoBehaviour
         {
             if (Mathf.Abs(delta.x) > Mathf.Abs(delta.y))
             {
-                current = walkSide;
-                flip = delta.x < 0f;
+                bool left = delta.x < 0f;
+                bool hasLeft = walkLeft != null && walkLeft.Length > 0;
+                current = left && hasLeft ? walkLeft : walkSide;
+                flip = left && !hasLeft;
             }
             else
             {

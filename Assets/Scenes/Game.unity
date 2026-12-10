@@ -11285,9 +11285,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2bbc7c9889724c52b988a5c777ba9a3e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CharacterAnimator
-  walkDown: []
-  walkUp: []
-  walkSide: []
+  walkDown:
+  - {fileID: -1626670497112629562, guid: 2ed0c814fc8e82347af5466e2d8948a2, type: 3}
+  walkUp:
+  - {fileID: -3703290222392173102, guid: 5684e1de14da4999a871f154f1a88286, type: 3}
+  - {fileID: -2559522668491030612, guid: 5684e1de14da4999a871f154f1a88286, type: 3}
+  - {fileID: 1158560617385383583, guid: 5684e1de14da4999a871f154f1a88286, type: 3}
+  - {fileID: -1859320331274344865, guid: 5684e1de14da4999a871f154f1a88286, type: 3}
+  walkSide:
+  - {fileID: -4003524950217347304, guid: 36f0b0094fab4839beb5dd5d1ebadb7d, type: 3}
+  - {fileID: -4387487036763914050, guid: 36f0b0094fab4839beb5dd5d1ebadb7d, type: 3}
+  - {fileID: 207218967094282873, guid: 36f0b0094fab4839beb5dd5d1ebadb7d, type: 3}
+  - {fileID: -3027667091980390856, guid: 36f0b0094fab4839beb5dd5d1ebadb7d, type: 3}
+  walkLeft:
+  - {fileID: 986816339298501873, guid: b96900ae18ec42ad97b0234db6e18ecb, type: 3}
+  - {fileID: 4095281141427784025, guid: b96900ae18ec42ad97b0234db6e18ecb, type: 3}
+  - {fileID: 96476895318041926, guid: b96900ae18ec42ad97b0234db6e18ecb, type: 3}
+  - {fileID: 1624685004558155072, guid: b96900ae18ec42ad97b0234db6e18ecb, type: 3}
   fps: 6
 --- !u!114 &1920000014
 MonoBehaviour:
