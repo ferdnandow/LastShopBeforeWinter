@@ -105,15 +105,91 @@ TextureImporter:
       name: Water-1.png_0
       rect:
         serializedVersion: 2
-        x: 8
-        y: 2
-        width: 16
-        height: 30
+        x: 0
+        y: 0
+        width: 32
+        height: 32
       alignment: 0
-      pivot: {x: 0, y: 0}
+      pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 37ee2626123f4b28826fb4686c9ee7d9
+      internalID: -5198659428975796541
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Water-1.png_1
+      rect:
+        serializedVersion: 2
+        x: 32
+        y: 0
+        width: 32
+        height: 32
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c49433eb9ed545d298657293dd46691a
+      internalID: -3262131219671714624
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Water-1.png_2
+      rect:
+        serializedVersion: 2
+        x: 64
+        y: 0
+        width: 32
+        height: 32
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5bd08c2e0330433aafd3c4f93f623141
+      internalID: -4044347234164150106
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Water-1.png_3
+      rect:
+        serializedVersion: 2
+        x: 96
+        y: 0
+        width: 32
+        height: 32
+      alignment: 0
+      pivot: {x: 0.5, y: 0.5}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 1e171ebc01ea4d4b938e3b6c3b9ce69e
+      internalID: 3858696030863585050
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
       physicsShape: []
       tessellationDetail: -1
       bones: []
@@ -138,6 +214,9 @@ TextureImporter:
       entries: []
     nameFileIdTable:
       Water-1.png_0: -5198659428975796541
+      Water-1.png_1: -3262131219671714624
+      Water-1.png_2: -4044347234164150106
+      Water-1.png_3: 3858696030863585050
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

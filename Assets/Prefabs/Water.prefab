@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 2120000001}
   - component: {fileID: 610000001}
   - component: {fileID: 1140000001}
+  - component: {fileID: 1140000002}
   m_Layer: 0
   m_Name: Water
   m_TagString: Untagged
@@ -157,3 +158,21 @@ MonoBehaviour:
   noise: 0
   rarity: 0
   speedBoostSeconds: 0
+--- !u!114 &1140000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90b01341df86498fafaac6871116851e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpriteAnimation
+  frames:
+  - {fileID: -5198659428975796541, guid: 01b34a5baa730f443bbc6183e8c44dc4, type: 3}
+  - {fileID: -3262131219671714624, guid: 01b34a5baa730f443bbc6183e8c44dc4, type: 3}
+  - {fileID: -4044347234164150106, guid: 01b34a5baa730f443bbc6183e8c44dc4, type: 3}
+  - {fileID: 3858696030863585050, guid: 01b34a5baa730f443bbc6183e8c44dc4, type: 3}
+  fps: 6

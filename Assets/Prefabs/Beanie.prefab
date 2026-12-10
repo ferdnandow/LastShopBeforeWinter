@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 2120000001}
   - component: {fileID: 610000001}
   - component: {fileID: 1140000001}
+  - component: {fileID: 1140000002}
   m_Layer: 0
   m_Name: Beanie
   m_TagString: Untagged
@@ -157,3 +158,21 @@ MonoBehaviour:
   noise: 0
   rarity: 0
   speedBoostSeconds: 0
+--- !u!114 &1140000002
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 90b01341df86498fafaac6871116851e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SpriteAnimation
+  frames:
+  - {fileID: 5347756497286050768, guid: c3f165f1ac3bbcf42863f3a7928a6fd4, type: 3}
+  - {fileID: 101755246054333132, guid: c3f165f1ac3bbcf42863f3a7928a6fd4, type: 3}
+  - {fileID: -2474721460720947641, guid: c3f165f1ac3bbcf42863f3a7928a6fd4, type: 3}
+  - {fileID: 776632471135039321, guid: c3f165f1ac3bbcf42863f3a7928a6fd4, type: 3}
+  fps: 6

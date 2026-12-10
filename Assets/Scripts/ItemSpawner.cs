@@ -120,7 +120,7 @@ public class ItemSpawner : MonoBehaviour
         return options[Random.Range(0, options.Count)];
     }
 
-    // Every floor tile with no wall on it is a place where an item can appear
+    // Every floor tile with no shelf on it is a place where an item can appear
     void FindFreeCells()
     {
         freeCells.Clear();
@@ -128,6 +128,9 @@ public class ItemSpawner : MonoBehaviour
         foreach (Vector3Int pos in bounds.allPositionsWithin)
         {
             if (!floor.HasTile(pos)) continue;
+            // Shelf tiles have a collider, floor tiles don't
+            Tile tile = floor.GetTile(pos) as Tile;
+            if (tile != null && tile.colliderType != Tile.ColliderType.None) continue;
             if (walls != null && walls.HasTile(walls.WorldToCell(floor.GetCellCenterWorld(pos)))) continue;
             freeCells.Add(floor.GetCellCenterWorld(pos));
         }
