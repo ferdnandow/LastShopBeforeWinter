@@ -102,6 +102,7 @@ public class GameManager : MonoBehaviour
         EndMessage = message;
         Time.timeScale = 0f;
         Debug.Log(title + " - " + message);
+        GameAudio.Play(won ? Sfx.Win : Sfx.Lose);
         OnEnded?.Invoke();
     }
 

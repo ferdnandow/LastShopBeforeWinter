@@ -93,6 +93,7 @@ public class ZombieSpawner : MonoBehaviour
         }
         Door doorAnim = door.GetComponent<Door>();
         if (doorAnim != null) doorAnim.OpenFor(1.2f);
+        GameAudio.Play(Sfx.ZombieSpawn);
         Instantiate(zombiePrefab, pos, Quaternion.identity, transform);
         ZombieCount++;
     }

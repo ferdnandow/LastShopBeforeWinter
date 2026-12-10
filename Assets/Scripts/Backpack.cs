@@ -87,6 +87,7 @@ public class Backpack : MonoBehaviour
         }
 
         Noise.Make(item.noise, transform.position);
+        GameAudio.PickUp(item.noise);
 
         Debug.Log("Took " + item.itemName + " | Points: " + Points + " | Weight: " + Weight + " kg");
         string msg = item.points > 0 ? "+" + item.points + " " + item.itemName : item.itemName + ": speed boost!";
@@ -106,6 +107,7 @@ public class Backpack : MonoBehaviour
         Lives--;
         invincibleTimer = invincibleTime;
         HudMessage.Show("The medicine saved you! Run!", HudMessage.Gold);
+        GameAudio.Play(Sfx.LifeLost);
         OnChanged?.Invoke();
         return true;
     }

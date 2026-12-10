@@ -79,6 +79,7 @@ public class Zombie : MonoBehaviour
             {
                 SetState(State.Chase);
                 HudMessage.Show("A zombie spotted you!", HudMessage.Bad);
+                GameAudio.Play(Sfx.ZombieSpotted);
             }
             return;
         }

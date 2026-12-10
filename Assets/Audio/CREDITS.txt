@@ -1,0 +1,20 @@
+Put the music (Incompetech) and sound effects (Pixabay) in this folder,
+then drag them onto Assets/Resources/GameAudio.prefab.
+
+Write the credit for every file here (needed for the report):
+
+Music:
+- Menu: "<title>" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0
+- Game: "<title>" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0
+
+Sound effects (pixabay.com):
+- pickup low:
+- pickup medium:
+- pickup high:
+- can:
+- zombie spotted:
+- zombie spawn (door):
+- life lost:
+- win:
+- lose:
+- click:

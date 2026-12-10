@@ -114,6 +114,7 @@ public static class UIBuilder
         colors.pressedColor = Ice;
         colors.disabledColor = new Color(0.2f, 0.2f, 0.2f, 0.5f);
         button.colors = colors;
+        button.onClick.AddListener(() => GameAudio.Play(Sfx.Click));
         button.onClick.AddListener(onClick);
 
         Text text = Label(go.transform, label, 40, TextAnchor.MiddleCenter, TextColor);
