@@ -2,7 +2,8 @@ using System;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Goes on the Player. Press E to take the nearest item.
+// Goes on the Player. Press E or Space to take the nearest item.
+// (CA1 said E. Space was added after playtesting because it felt easier.)
 // Adds points and weight, slows the player down and makes noise.
 [RequireComponent(typeof(PlayerMovement))]
 public class Backpack : MonoBehaviour
@@ -38,7 +39,7 @@ public class Backpack : MonoBehaviour
         if (k == null) return;
         if (GameManager.Instance != null && !GameManager.Instance.IsPlaying) return;
 
-        if (k.eKey.wasPressedThisFrame)
+        if (k.eKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame)
         {
             TryPickUp();
         }

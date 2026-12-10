@@ -36,6 +36,12 @@ public class ItemSpawner : MonoBehaviour
     [Tooltip("Seconds after the start when each very rare item appears")]
     public float[] veryRareTimes = { 40f, 100f, 160f };
 
+    [Header("Extra energy drinks (after playtest: game was too hard)")]
+    public Item energyDrink;
+    public float energyDrinkEvery = 15f;   // a new one every 15 s...
+    public int maxEnergyDrinksOnMap = 3;   // ...while there are fewer than 3 on the map
+    private readonly List<GameObject> drinks = new List<GameObject>();
+
     [Header("Placement")]
     public float dangerRadius = 9f;        // very rare items: this close to the zombie door
     public float minDistanceFromPlayer = 3f;
@@ -75,6 +81,7 @@ public class ItemSpawner : MonoBehaviour
         }
 
         StartCoroutine(SpawnNormal(normal));
+        if (energyDrink != null) StartCoroutine(SpawnEnergyDrinks());
         StartCoroutine(SpawnVeryRare(veryRare));
     }
 
@@ -106,16 +113,32 @@ public class ItemSpawner : MonoBehaviour
         }
     }
 
-    void Spawn(Item prefab, bool dangerous)
+    IEnumerator SpawnEnergyDrinks()
+    {
+        while (true)
+        {
+            yield return new WaitForSeconds(energyDrinkEvery);
+            drinks.RemoveAll(d => d == null);
+            if (drinks.Count < maxEnergyDrinksOnMap)
+            {
+                Item drink = Spawn(energyDrink, false);
+                if (drink != null) drinks.Add(drink.gameObject);
+            }
+        }
+    }
+
+    Item Spawn(Item prefab, bool dangerous)
     {
         Vector3? cell = PickCell(dangerous);
         if (cell == null)
         {
             Debug.LogWarning("No free tile for " + prefab.itemName);
-            return;
+            return null;
         }
         usedCells.Add(cell.Value);
-        Instantiate(prefab, cell.Value, Quaternion.identity, transform);
+        Item item = Instantiate(prefab, cell.Value, Quaternion.identity, transform);
+        if (prefab == energyDrink) drinks.Add(item.gameObject);
+        return item;
     }
 
     Vector3? PickCell(bool dangerous)

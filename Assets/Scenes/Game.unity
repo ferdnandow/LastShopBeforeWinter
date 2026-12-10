@@ -11073,6 +11073,9 @@ MonoBehaviour:
   - 40
   - 100
   - 160
+  energyDrink: {fileID: 1140000001, guid: 5e93817ffabd482393eb98187d5a4013, type: 3}
+  energyDrinkEvery: 15
+  maxEnergyDrinksOnMap: 3
   dangerRadius: 9
   minDistanceFromPlayer: 3
   minDistanceFromExit: 2

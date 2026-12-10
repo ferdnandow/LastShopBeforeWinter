@@ -125,7 +125,7 @@ public class GameUI : MonoBehaviour
         {
             bool fits = bag.Weight + near.weight <= bag.maxWeight;
             string info = near.points > 0 ? near.points + " pts, " : "speed boost, ";
-            promptText.text = (fits ? "<color=#9FD3FF>[E]</color> " : "<color=#FF8070>TOO HEAVY</color> ") +
+            promptText.text = (fits ? "<color=#9FD3FF>[SPACE]</color> " : "<color=#FF8070>TOO HEAVY</color> ") +
                               near.itemName + "  <size=26>(" + info + near.weight + " kg, " +
                               near.noise.ToString().ToLower() + " noise)</size>";
         }
