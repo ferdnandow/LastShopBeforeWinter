@@ -21,6 +21,8 @@ public class Zombie : MonoBehaviour
     public float sightRange = 10f;       // tiles
     public float searchRadius = 3f;      // after losing you it keeps searching around that spot
     public float wanderRadius = 6f;
+    [Tooltip("Half the zombie's width, used so it doesn't cut through shelf corners")]
+    public float bodyRadius = 0.35f;
 
     public State CurrentState { get; private set; } = State.Wander;
 
@@ -115,8 +117,16 @@ public class Zombie : MonoBehaviour
 
         if (CurrentState == State.Chase && seesPlayer)
         {
-            // Nothing in the way: run straight at the player
-            newPos = Vector2.MoveTowards(rb.position, map.target.position, speed * Time.fixedDeltaTime);
+            if (map.HasClearWay(rb.position, map.target.position, bodyRadius))
+            {
+                // Room for the whole body: run straight at the player
+                newPos = Vector2.MoveTowards(rb.position, map.target.position, speed * Time.fixedDeltaTime);
+            }
+            else
+            {
+                // A shelf corner is in the way: go round it through the tile centres
+                newPos = Vector2.MoveTowards(rb.position, map.NextStep(transform.position), speed * Time.fixedDeltaTime);
+            }
         }
         else
         {

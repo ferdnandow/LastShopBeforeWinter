@@ -126,6 +126,30 @@ public class GridMap : MonoBehaviour
         return walkable.Contains(floor.WorldToCell(worldPos));
     }
 
+    // True if a body this wide (radius) can walk in a straight line from a to b
+    // without touching a shelf. Checks the centre line and both edges.
+    public bool HasClearWay(Vector3 a, Vector3 b, float radius)
+    {
+        Vector2 dir = ((Vector2)(b - a)).normalized;
+        Vector2 side = new Vector2(-dir.y, dir.x) * radius;
+        Vector2 ahead = dir * radius;
+        return IsLineWalkable(a, (Vector2)b + ahead)
+            && IsLineWalkable((Vector2)a + side, (Vector2)b + side + ahead)
+            && IsLineWalkable((Vector2)a - side, (Vector2)b - side + ahead);
+    }
+
+    bool IsLineWalkable(Vector2 a, Vector2 b)
+    {
+        float d = Vector2.Distance(a, b);
+        int steps = Mathf.Max(1, Mathf.CeilToInt(d / 0.15f));
+        for (int i = 0; i <= steps; i++)
+        {
+            Vector2 p = Vector2.Lerp(a, b, (float)i / steps);
+            if (!walkable.Contains(floor.WorldToCell(p))) return false;
+        }
+        return true;
+    }
+
     // True if nothing blocks the straight line between a and b (shelves block sight)
     public bool HasLineOfSight(Vector3 a, Vector3 b)
     {
