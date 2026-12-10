@@ -15,6 +15,14 @@ public class Item : MonoBehaviour
     [Tooltip("Only for the energy drink: seconds of extra speed. Leave 0 for normal items.")]
     public float speedBoostSeconds = 0f;
 
+    [Tooltip("Glow around the item in the dark, coloured by rarity")]
+    public bool glow = true;
+
+    void Start()
+    {
+        if (glow) GlowLight.AddRarityGlow(gameObject, rarity);
+    }
+
     // Runs when the component is added in the editor: items are triggers,
     // so the player walks over them and only takes them by pressing E.
     void Reset()

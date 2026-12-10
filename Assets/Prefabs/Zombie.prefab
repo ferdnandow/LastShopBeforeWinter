@@ -14,6 +14,7 @@ GameObject:
   - component: {fileID: 580000001}
   - component: {fileID: 1140000001}
   - component: {fileID: 1140000002}
+  - component: {fileID: 1140000003}
   m_Layer: 0
   m_Name: Zombie
   m_TagString: Untagged
@@ -187,3 +188,20 @@ MonoBehaviour:
   walkUp: []
   walkSide: []
   fps: 6
+--- !u!114 &1140000003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1000000001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b08d1c55e28f4353a450ec2457352fe5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GlowLight
+  color: {r: 1, g: 0.3, b: 0.25, a: 1}
+  radius: 1.4
+  intensity: 0.8
+  pulse: 0.2
+  pulseSpeed: 6
