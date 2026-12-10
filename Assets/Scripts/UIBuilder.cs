@@ -152,7 +152,8 @@ public static class UIBuilder
         "<b><color=#9FD3FF>CONTROLS</color></b>\n" +
         "WASD - move        SPACE (or E) - pick up        Esc - pause\n\n" +
         "<b><color=#9FD3FF>NO RISK? NO REWARD!</color></b>\n" +
-        "Every item makes noise. Noise makes zombies come through the door faster.\n" +
+        "Every item makes noise. Noise brings new zombies faster and pulls nearby zombies to it.\n" +
+        "Zombies only chase you when they SEE you. Break line of sight behind shelves to lose them.\n" +
         "A heavy bag slows you down: 0-5 kg normal, 5-10 kg 80%, 10-15 kg 60%. Max 15 kg.\n" +
         "Empty cans on the floor are traps: step on one and every zombie hears it.\n" +
         "Energy drink: no points, but 3 seconds of extra speed. New ones keep appearing.\n" +

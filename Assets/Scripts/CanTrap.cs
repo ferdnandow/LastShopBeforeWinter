@@ -8,7 +8,7 @@ public class CanTrap : MonoBehaviour
     {
         if (other.GetComponent<Backpack>() == null) return;
 
-        Noise.Make(NoiseLevel.High);
+        Noise.Make(NoiseLevel.High, transform.position);
         Debug.Log("You kicked an empty can! (high noise)");
         HudMessage.Show("CLANG! You kicked an empty can. The zombies heard that.", HudMessage.Bad);
         Destroy(gameObject);

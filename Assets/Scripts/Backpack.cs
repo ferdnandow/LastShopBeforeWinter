@@ -67,7 +67,7 @@ public class Backpack : MonoBehaviour
             movement.Boost(item.speedBoostSeconds);
         }
 
-        Noise.Make(item.noise);
+        Noise.Make(item.noise, transform.position);
 
         Debug.Log("Took " + item.itemName + " | Points: " + Points + " | Weight: " + Weight + " kg");
         string msg = item.points > 0 ? "+" + item.points + " " + item.itemName : item.itemName + ": speed boost!";

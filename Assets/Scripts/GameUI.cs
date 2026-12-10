@@ -166,7 +166,7 @@ public class GameUI : MonoBehaviour
         howToGroup = UIBuilder.Panel(pauseGroup.transform, "How To Play", UIBuilder.PanelColor).gameObject;
         Text howTitle = UIBuilder.Label(howToGroup.transform, "HOW TO PLAY", 72, TextAnchor.MiddleCenter, UIBuilder.Ice);
         UIBuilder.Place(howTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -110), new Vector2(1200, 100));
-        Text body = UIBuilder.Label(howToGroup.transform, UIBuilder.HowToPlayText, 32, TextAnchor.UpperCenter, UIBuilder.TextColor);
+        Text body = UIBuilder.Label(howToGroup.transform, UIBuilder.HowToPlayText, 30, TextAnchor.UpperCenter, UIBuilder.TextColor);
         body.supportRichText = true;
         UIBuilder.Place(body.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(1600, 700));
         howBackButton = UIBuilder.MakeButton(howToGroup.transform, "BACK", HideHowToPlay);

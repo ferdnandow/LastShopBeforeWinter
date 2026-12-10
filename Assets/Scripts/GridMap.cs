@@ -16,6 +16,7 @@ public class GridMap : MonoBehaviour
     public float refreshRate = 0.25f;     // seconds between searches
 
     private readonly HashSet<Vector3Int> walkable = new HashSet<Vector3Int>();
+    private readonly List<Vector3Int> walkableList = new List<Vector3Int>();
     private readonly Dictionary<Vector3Int, int> distance = new Dictionary<Vector3Int, int>();
     private readonly Queue<Vector3Int> queue = new Queue<Vector3Int>();
     private float timer;
@@ -34,6 +35,7 @@ public class GridMap : MonoBehaviour
             Tile tile = floor.GetTile(pos) as Tile;
             if (tile != null && tile.colliderType != Tile.ColliderType.None) continue; // shelf
             walkable.Add(pos);
+            walkableList.Add(pos);
         }
     }
 
@@ -117,5 +119,63 @@ public class GridMap : MonoBehaviour
             }
         }
         return best;
+    }
+
+    // True if nothing blocks the straight line between a and b (shelves block sight)
+    public bool HasLineOfSight(Vector3 a, Vector3 b)
+    {
+        float d = Vector2.Distance(a, b);
+        int steps = Mathf.CeilToInt(d / 0.2f);
+        for (int i = 1; i < steps; i++)
+        {
+            Vector3 p = Vector3.Lerp(a, b, (float)i / steps);
+            if (!walkable.Contains(floor.WorldToCell(p))) return false;
+        }
+        return true;
+    }
+
+    // Shortest walk from one point to another, as a list of tile centres
+    public List<Vector3> FindPath(Vector3 fromWorld, Vector3 toWorld)
+    {
+        List<Vector3> path = new List<Vector3>();
+        Vector3Int start = NearestWalkable(fromWorld);
+        Vector3Int goal = NearestWalkable(toWorld);
+
+        Dictionary<Vector3Int, Vector3Int> cameFrom = new Dictionary<Vector3Int, Vector3Int>();
+        Queue<Vector3Int> open = new Queue<Vector3Int>();
+        cameFrom[start] = start;
+        open.Enqueue(start);
+
+        while (open.Count > 0)
+        {
+            Vector3Int cell = open.Dequeue();
+            if (cell == goal) break;
+            foreach (Vector3Int dir in Directions)
+            {
+                Vector3Int next = cell + dir;
+                if (!walkable.Contains(next) || cameFrom.ContainsKey(next)) continue;
+                cameFrom[next] = cell;
+                open.Enqueue(next);
+            }
+        }
+
+        if (!cameFrom.ContainsKey(goal)) return path;
+        for (Vector3Int c = goal; c != start; c = cameFrom[c])
+        {
+            path.Add(CellCenter(c));
+        }
+        path.Reverse();
+        return path;
+    }
+
+    // A random walkable tile not too far from a point (for wandering)
+    public Vector3 RandomWalkableNear(Vector3 worldPos, float radius)
+    {
+        for (int tries = 0; tries < 30; tries++)
+        {
+            Vector3Int c = walkableList[Random.Range(0, walkableList.Count)];
+            if (Vector2.Distance(CellCenter(c), worldPos) <= radius) return CellCenter(c);
+        }
+        return CellCenter(NearestWalkable(worldPos));
     }
 }
