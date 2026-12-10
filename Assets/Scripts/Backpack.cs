@@ -19,6 +19,8 @@ public class Backpack : MonoBehaviour
 
     public int Points { get; private set; }
     public float Weight { get; private set; }
+    public int ItemsTaken { get; private set; }
+    public float SpeedPercent => SpeedForWeight(Weight) * 100f;
 
     // The HUD can listen to this to update the text
     public event Action OnChanged;
@@ -50,11 +52,13 @@ public class Backpack : MonoBehaviour
         if (Weight + item.weight > maxWeight)
         {
             Debug.Log("Backpack is full, can't take " + item.itemName);
+            HudMessage.Show("Bag is too heavy for the " + item.itemName + "!", HudMessage.Bad);
             return;
         }
 
         Points += item.points;
         Weight += item.weight;
+        ItemsTaken++;
 
         movement.SetSpeedMultiplier(SpeedForWeight(Weight));
         if (item.speedBoostSeconds > 0f)
@@ -65,9 +69,17 @@ public class Backpack : MonoBehaviour
         Noise.Make(item.noise);
 
         Debug.Log("Took " + item.itemName + " | Points: " + Points + " | Weight: " + Weight + " kg");
+        string msg = item.points > 0 ? "+" + item.points + " " + item.itemName : item.itemName + ": speed boost!";
+        HudMessage.Show(msg + "  (" + item.noise.ToString().ToLower() + " noise)", HudMessage.Good);
 
         Destroy(item.gameObject);
         OnChanged?.Invoke();
+    }
+
+    // Used by the HUD to show "E - pick up ..."
+    public Item NearestItem()
+    {
+        return FindNearestItem();
     }
 
     Item FindNearestItem()

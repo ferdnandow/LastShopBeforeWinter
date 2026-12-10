@@ -12,7 +12,7 @@ public class ZombieSpawner : MonoBehaviour
     public float minInterval = 5f;
 
     // Zombies already in the shop when the game starts, a few seconds apart
-    public int zombiesAtStart = 2;
+    public int zombiesAtStart = 1;
     public float startGap = 3f;
     int startLeft;
 

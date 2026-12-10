@@ -11145,6 +11145,7 @@ GameObject:
   - component: {fileID: 1920000011}
   - component: {fileID: 1920000012}
   - component: {fileID: 1920000013}
+  - component: {fileID: 1920000014}
   m_Layer: 0
   m_Name: GameSystems
   m_TagString: Untagged
@@ -11183,6 +11184,7 @@ MonoBehaviour:
   zombies: {fileID: 1920000023}
   timeLimit: 300
   pointsToWin: 100
+  menuScene: MainMenu
 --- !u!114 &1920000013
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -11246,7 +11248,7 @@ MonoBehaviour:
   door: {fileID: 474659671}
   startInterval: 30
   minInterval: 5
-  zombiesAtStart: 2
+  zombiesAtStart: 1
   startGap: 3
 --- !u!114 &1930000001
 MonoBehaviour:
@@ -11279,6 +11281,19 @@ MonoBehaviour:
   walkUp: []
   walkSide: []
   fps: 6
+--- !u!114 &1920000014
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1920000010}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4d272ed7848145b8983e993da8422afe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GameUI
+  messageTime: 2.5
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

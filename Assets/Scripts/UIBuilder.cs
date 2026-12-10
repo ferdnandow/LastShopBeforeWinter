@@ -1,0 +1,177 @@
+using System;
+using UnityEngine;
+using UnityEngine.Events;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.UI;
+
+// Small helpers to build the menus with Unity's UI from code,
+// so every screen uses the same colours, font and button style.
+public static class UIBuilder
+{
+    public static readonly Color Background = new Color(0.07f, 0.08f, 0.11f, 1f);
+    public static readonly Color PanelColor = new Color(0.06f, 0.07f, 0.10f, 0.92f);
+    public static readonly Color Ice = new Color(0.62f, 0.83f, 1f, 1f);
+    public static readonly Color Gold = new Color(1f, 0.82f, 0.35f, 1f);
+    public static readonly Color TextColor = new Color(0.93f, 0.95f, 1f, 1f);
+    public static readonly Color ButtonColor = new Color(0.16f, 0.22f, 0.32f, 1f);
+
+    static Font font;
+    public static Font Font
+    {
+        get
+        {
+            if (font == null) font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            return font;
+        }
+    }
+
+    public static Canvas MakeCanvas(string name, int sortOrder)
+    {
+        GameObject go = new GameObject(name, typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+        Canvas canvas = go.GetComponent<Canvas>();
+        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
+        canvas.sortingOrder = sortOrder;
+
+        CanvasScaler scaler = go.GetComponent<CanvasScaler>();
+        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+        scaler.referenceResolution = new Vector2(1920, 1080);
+        scaler.matchWidthOrHeight = 0.5f;
+
+        EnsureEventSystem();
+        return canvas;
+    }
+
+    public static void EnsureEventSystem()
+    {
+        if (UnityEngine.Object.FindAnyObjectByType<EventSystem>() != null) return;
+        GameObject go = new GameObject("EventSystem", typeof(EventSystem));
+        InputSystemUIInputModule module = go.AddComponent<InputSystemUIInputModule>();
+        module.AssignDefaultActions();
+    }
+
+    // Anchors a rect at a point of its parent (0..1) with a pixel offset and size
+    public static RectTransform Place(RectTransform rt, Vector2 anchor, Vector2 position, Vector2 size)
+    {
+        rt.anchorMin = anchor;
+        rt.anchorMax = anchor;
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.anchoredPosition = position;
+        rt.sizeDelta = size;
+        return rt;
+    }
+
+    public static RectTransform Stretch(RectTransform rt)
+    {
+        rt.anchorMin = Vector2.zero;
+        rt.anchorMax = Vector2.one;
+        rt.offsetMin = Vector2.zero;
+        rt.offsetMax = Vector2.zero;
+        return rt;
+    }
+
+    public static Image Panel(Transform parent, string name, Color color)
+    {
+        GameObject go = new GameObject(name, typeof(RectTransform), typeof(Image));
+        go.transform.SetParent(parent, false);
+        Image image = go.GetComponent<Image>();
+        image.color = color;
+        Stretch(image.rectTransform);
+        return image;
+    }
+
+    public static Text Label(Transform parent, string text, int size, TextAnchor anchor, Color color)
+    {
+        GameObject go = new GameObject("Text", typeof(RectTransform), typeof(Text));
+        go.transform.SetParent(parent, false);
+        Text t = go.GetComponent<Text>();
+        t.font = Font;
+        t.text = text;
+        t.fontSize = size;
+        t.alignment = anchor;
+        t.color = color;
+        t.horizontalOverflow = HorizontalWrapMode.Wrap;
+        t.verticalOverflow = VerticalWrapMode.Overflow;
+        t.raycastTarget = false;
+        Outline outline = go.AddComponent<Outline>();
+        outline.effectColor = new Color(0f, 0f, 0f, 0.6f);
+        outline.effectDistance = new Vector2(2f, -2f);
+        return t;
+    }
+
+    public static Button MakeButton(Transform parent, string label, UnityAction onClick)
+    {
+        GameObject go = new GameObject(label + " Button", typeof(RectTransform), typeof(Image), typeof(Button));
+        go.transform.SetParent(parent, false);
+        Image image = go.GetComponent<Image>();
+        image.color = Color.white;
+
+        Button button = go.GetComponent<Button>();
+        ColorBlock colors = button.colors;
+        colors.normalColor = ButtonColor;
+        colors.highlightedColor = new Color(0.25f, 0.38f, 0.55f, 1f);
+        colors.selectedColor = new Color(0.25f, 0.38f, 0.55f, 1f);
+        colors.pressedColor = Ice;
+        colors.disabledColor = new Color(0.2f, 0.2f, 0.2f, 0.5f);
+        button.colors = colors;
+        button.onClick.AddListener(onClick);
+
+        Text text = Label(go.transform, label, 40, TextAnchor.MiddleCenter, TextColor);
+        Stretch(text.rectTransform);
+        return button;
+    }
+
+    // A column of buttons centred at "position", each one size wide/high
+    public static Button[] ButtonColumn(Transform parent, Vector2 position, Vector2 size, float gap,
+                                        params (string label, UnityAction action)[] buttons)
+    {
+        Button[] result = new Button[buttons.Length];
+        for (int i = 0; i < buttons.Length; i++)
+        {
+            Button b = MakeButton(parent, buttons[i].label, buttons[i].action);
+            Place((RectTransform)b.transform, new Vector2(0.5f, 0.5f),
+                  position + new Vector2(0f, -i * (size.y + gap)), size);
+            result[i] = b;
+        }
+        return result;
+    }
+
+    public static void Select(Button button)
+    {
+        if (EventSystem.current != null && button != null)
+        {
+            EventSystem.current.SetSelectedGameObject(button.gameObject);
+        }
+    }
+
+    // Shared text for the How to Play screen (main menu and pause menu)
+    public const string HowToPlayText =
+        "<b><color=#9FD3FF>GOAL</color></b>\n" +
+        "Grab winter supplies in the shopping centre and reach the EXIT on the right\n" +
+        "with at least 100 points before the 5 minutes run out.\n\n" +
+        "<b><color=#9FD3FF>CONTROLS</color></b>\n" +
+        "WASD - move        E - pick up        Esc - pause\n\n" +
+        "<b><color=#9FD3FF>NO RISK? NO REWARD!</color></b>\n" +
+        "Every item makes noise. Noise makes zombies come through the door faster.\n" +
+        "A heavy bag slows you down: 0-5 kg normal, 5-10 kg 80%, 10-15 kg 60%. Max 15 kg.\n" +
+        "Empty cans on the floor are traps: step on one and every zombie hears it.\n" +
+        "Energy drink: no points, but 3 seconds of extra speed.\n" +
+        "The rarest items (sleeping bag, jacket, medicine) appear near the zombie door.\n\n" +
+        "<b><color=#FF8080>YOU LOSE IF</color></b>\n" +
+        "a zombie touches you, time runs out, or you leave with less than 100 points.";
+}
+
+// Short messages at the bottom of the screen ("+20 Boots", "CLANG!")
+public static class HudMessage
+{
+    public static readonly Color Good = new Color(0.6f, 1f, 0.6f, 1f);
+    public static readonly Color Bad = new Color(1f, 0.5f, 0.45f, 1f);
+    public static readonly Color Gold = new Color(1f, 0.82f, 0.35f, 1f);
+
+    public static event Action<string, Color> OnMessage;
+
+    public static void Show(string text, Color color)
+    {
+        OnMessage?.Invoke(text, color);
+    }
+}

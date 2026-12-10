@@ -10,6 +10,7 @@ public class CanTrap : MonoBehaviour
 
         Noise.Make(NoiseLevel.High);
         Debug.Log("You kicked an empty can! (high noise)");
+        HudMessage.Show("CLANG! You kicked an empty can. The zombies heard that.", HudMessage.Bad);
         Destroy(gameObject);
     }
 }

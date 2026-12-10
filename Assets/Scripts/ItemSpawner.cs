@@ -102,6 +102,7 @@ public class ItemSpawner : MonoBehaviour
             elapsed = time;
             Spawn(pool[i], true);
             Debug.Log("Something valuable appeared near the zombie door: " + pool[i].itemName);
+            HudMessage.Show("Something valuable appeared near the zombie door...", HudMessage.Gold);
         }
     }
 
