@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // In-game screens: HUD, pickup prompt, messages, pause menu, win/lose screen.
@@ -19,14 +20,28 @@ public class GameUI : MonoBehaviour
     Button resumeButton, howBackButton, playAgainButton;
     Text endTitle, endMessage, endStats;
 
+    // New zombie warning: red screen flash + blinking text for 2 seconds
+    ScreenFlash flash;
+    Text alertText;
+    float alertTimer;
+
+    // Ranking on the end screen
+    GameObject recordGroup;
+    InputField nameInput;
+    Text rankText;
+    RankingTable rankingTable;
+    bool scoreSaved;
+
     void OnEnable()
     {
         HudMessage.OnMessage += ShowMessage;
+        ZombieSpawner.OnNewZombie += ShowNewZombie;
     }
 
     void OnDisable()
     {
         HudMessage.OnMessage -= ShowMessage;
+        ZombieSpawner.OnNewZombie -= ShowNewZombie;
         if (game != null)
         {
             game.OnEnded -= ShowEnd;
@@ -43,6 +58,13 @@ public class GameUI : MonoBehaviour
         game.OnPauseChanged += ShowPause;
 
         Canvas canvas = UIBuilder.MakeCanvas("Game Canvas", 10);
+
+        // Red overlay for the flash, under the HUD and menus
+        Image red = UIBuilder.Panel(canvas.transform, "Red Flash", new Color(1f, 0f, 0f, 0f));
+        red.raycastTarget = false;
+        flash = gameObject.AddComponent<ScreenFlash>();
+        flash.Init(red);
+
         BuildHud(canvas.transform);
         BuildPause(canvas.transform);
         BuildEnd(canvas.transform);
@@ -71,6 +93,17 @@ public class GameUI : MonoBehaviour
 
         messageText = UIBuilder.Label(root, "", 38, TextAnchor.MiddleCenter, Color.white);
         UIBuilder.Place(messageText.rectTransform, new Vector2(0.5f, 0f), new Vector2(0, 100), new Vector2(1600, 60));
+
+        alertText = UIBuilder.Label(root, "", 64, TextAnchor.MiddleCenter, new Color(1f, 0.25f, 0.2f, 0f));
+        UIBuilder.Place(alertText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 220), new Vector2(1600, 100));
+    }
+
+    void ShowNewZombie()
+    {
+        if (game == null || !game.IsPlaying) return;
+        flash.Flash();
+        alertText.text = "A NEW ZOMBIE HAS ENTERED!";
+        alertTimer = 2f;
     }
 
     Text HudText(Transform parent, float x)
@@ -89,6 +122,15 @@ public class GameUI : MonoBehaviour
     {
         if (game == null) return;
         UpdateHud();
+
+        if (alertTimer > 0f)
+        {
+            alertTimer -= Time.deltaTime;
+            Color c = alertText.color;
+            // Blinks together with the red flash
+            c.a = alertTimer > 0f ? Mathf.Clamp01(0.35f + flash.Strength) : 0f;
+            alertText.color = c;
+        }
 
         if (messageTimer > 0f)
         {
@@ -207,26 +249,66 @@ public class GameUI : MonoBehaviour
         endGroup = UIBuilder.Panel(root, "End Screen", new Color(0f, 0f, 0f, 0.8f)).gameObject;
 
         endTitle = UIBuilder.Label(endGroup.transform, "", 110, TextAnchor.MiddleCenter, Color.white);
-        UIBuilder.Place(endTitle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 270), new Vector2(1400, 140));
+        UIBuilder.Place(endTitle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 390), new Vector2(1600, 140));
 
         endMessage = UIBuilder.Label(endGroup.transform, "", 40, TextAnchor.MiddleCenter, UIBuilder.TextColor);
-        UIBuilder.Place(endMessage.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 150), new Vector2(1500, 100));
+        UIBuilder.Place(endMessage.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 290), new Vector2(1600, 80));
 
         endStats = UIBuilder.Label(endGroup.transform, "", 34, TextAnchor.MiddleCenter, UIBuilder.Ice);
-        UIBuilder.Place(endStats.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 60), new Vector2(1500, 60));
+        UIBuilder.Place(endStats.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 220), new Vector2(1600, 60));
 
-        Button[] buttons = UIBuilder.ButtonColumn(endGroup.transform, new Vector2(0, -80), new Vector2(420, 80), 24,
+        // Left side: name entry (only for a new record) and the buttons
+        const float left = -430f;
+        rankText = UIBuilder.Label(endGroup.transform, "", 36, TextAnchor.MiddleCenter, UIBuilder.TextColor);
+        UIBuilder.Place(rankText.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(left, 30), new Vector2(760, 140));
+
+        recordGroup = new GameObject("New Record", typeof(RectTransform));
+        recordGroup.transform.SetParent(endGroup.transform, false);
+        UIBuilder.Stretch((RectTransform)recordGroup.transform);
+        Text recordLabel = UIBuilder.Label(recordGroup.transform, "NEW RECORD! TYPE YOUR NAME", 36, TextAnchor.MiddleCenter, UIBuilder.Gold);
+        UIBuilder.Place(recordLabel.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(left, 120), new Vector2(760, 60));
+        nameInput = UIBuilder.MakeInput(recordGroup.transform, "YOUR NAME", Leaderboard.MaxNameLength);
+        UIBuilder.Place((RectTransform)nameInput.transform, new Vector2(0.5f, 0.5f), new Vector2(left, 35), new Vector2(620, 80));
+        nameInput.onEndEdit.AddListener(_ =>
+        {
+            Keyboard k = Keyboard.current;
+            if (k != null && (k.enterKey.wasPressedThisFrame || k.numpadEnterKey.wasPressedThisFrame)) SaveScore();
+        });
+        Button save = UIBuilder.MakeButton(recordGroup.transform, "SAVE", SaveScore);
+        UIBuilder.Place((RectTransform)save.transform, new Vector2(0.5f, 0.5f), new Vector2(left, -65), new Vector2(360, 80));
+
+        Button[] buttons = UIBuilder.ButtonColumn(endGroup.transform, new Vector2(left, -200), new Vector2(420, 80), 24,
             ("PLAY AGAIN", () => game.Restart()),
             ("MAIN MENU", () => game.GoToMenu()));
         playAgainButton = buttons[0];
 
+        // Right side: the Top 10
+        const float right = 470f;
+        Text rankingTitle = UIBuilder.Label(endGroup.transform, "RANKING", 56, TextAnchor.MiddleCenter, UIBuilder.Ice);
+        UIBuilder.Place(rankingTitle.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(right, 140), new Vector2(760, 80));
+        rankingTable = new RankingTable(endGroup.transform, new Vector2(right, -120), 760f, 30);
+
         endGroup.SetActive(false);
+    }
+
+    void SaveScore()
+    {
+        if (scoreSaved) return;
+        scoreSaved = true;
+        int place = Leaderboard.Add(nameInput.text, bag.Points, game.TimeLeft);
+        recordGroup.SetActive(false);
+        rankText.text = place >= 0 ? "You are <color=#FFD25A>#" + (place + 1) + "</color> in the ranking!" : "";
+        rankingTable.Refresh(place);
+        UIBuilder.Select(playAgainButton);
     }
 
     void ShowEnd()
     {
         pauseGroup.SetActive(false);
         promptText.text = "";
+        flash.Stop();
+        alertTimer = 0f;
+        alertText.color = new Color(1f, 0.25f, 0.2f, 0f);
 
         endTitle.text = game.EndTitle;
         endTitle.color = game.Won ? new Color(0.55f, 1f, 0.55f) : new Color(1f, 0.4f, 0.35f);
@@ -239,6 +321,21 @@ public class GameUI : MonoBehaviour
                         "   |   Bag " + bag.Weight.ToString("0.#") + " kg   |   Time " + minutes + ":" + seconds.ToString("00");
 
         endGroup.SetActive(true);
-        UIBuilder.Select(playAgainButton);
+        rankingTable.Refresh(-1);
+
+        bool record = game.Won && Leaderboard.Qualifies(bag.Points, game.TimeLeft);
+        recordGroup.SetActive(record);
+        if (record)
+        {
+            rankText.text = "";
+            UnityEngine.EventSystems.EventSystem.current?.SetSelectedGameObject(nameInput.gameObject);
+            nameInput.ActivateInputField();
+        }
+        else
+        {
+            rankText.text = game.Won ? "Not enough for the Top 10 this time."
+                                     : "Escape with " + game.pointsToWin + "+ points\nto get on the ranking.";
+            UIBuilder.Select(playAgainButton);
+        }
     }
 }

@@ -21,6 +21,8 @@ public static class UIBuilder
     {
         get
         {
+            // Exocet Heavy, from Assets/Resources/Fonts. Falls back to Unity's font if it's missing.
+            if (font == null) font = Resources.Load<Font>("Fonts/ExocetHeavy");
             if (font == null) font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             return font;
         }
@@ -93,6 +95,10 @@ public static class UIBuilder
         t.horizontalOverflow = HorizontalWrapMode.Wrap;
         t.verticalOverflow = VerticalWrapMode.Overflow;
         t.raycastTarget = false;
+        // Exocet is wider than the default font: shrink a bit if a text doesn't fit its box
+        t.resizeTextForBestFit = true;
+        t.resizeTextMaxSize = size;
+        t.resizeTextMinSize = Mathf.Max(10, size / 2);
         Outline outline = go.AddComponent<Outline>();
         outline.effectColor = new Color(0f, 0f, 0f, 0.6f);
         outline.effectDistance = new Vector2(2f, -2f);
@@ -137,6 +143,39 @@ public static class UIBuilder
         return result;
     }
 
+    // True while the player is typing in a text box (so keys like R don't restart the game)
+    public static bool IsTyping()
+    {
+        if (EventSystem.current == null || EventSystem.current.currentSelectedGameObject == null) return false;
+        InputField field = EventSystem.current.currentSelectedGameObject.GetComponent<InputField>();
+        return field != null && field.isFocused;
+    }
+
+    // A one-line text box for typing a name
+    public static InputField MakeInput(Transform parent, string placeholder, int characterLimit)
+    {
+        GameObject go = new GameObject("Name Input", typeof(RectTransform), typeof(Image), typeof(InputField));
+        go.transform.SetParent(parent, false);
+        Image bg = go.GetComponent<Image>();
+        bg.color = new Color(0.1f, 0.13f, 0.18f, 1f);
+
+        Text hint = Label(go.transform, placeholder, 36, TextAnchor.MiddleCenter, new Color(1f, 1f, 1f, 0.35f));
+        Stretch(hint.rectTransform);
+        Text text = Label(go.transform, "", 40, TextAnchor.MiddleCenter, Gold);
+        text.resizeTextForBestFit = false;
+        text.supportRichText = false;
+        Stretch(text.rectTransform);
+
+        InputField field = go.GetComponent<InputField>();
+        field.textComponent = text;
+        field.placeholder = hint;
+        field.characterLimit = characterLimit;
+        field.lineType = InputField.LineType.SingleLine;
+        field.caretColor = Gold;
+        field.customCaretColor = true;
+        return field;
+    }
+
     public static void Select(Button button)
     {
         if (EventSystem.current != null && button != null)
@@ -159,7 +198,8 @@ public static class UIBuilder
         "Empty cans on the floor are traps: step on one and every zombie hears it.\n" +
         "Energy drink: no points, but 3 seconds of extra speed. New ones keep appearing.\n" +
         "The rarest items (sleeping bag, jacket, medicine) appear near the zombie door.\n" +
-        "Medicine gives you 1 extra life: a zombie hit uses it instead of killing you.\n\n" +
+        "Medicine gives you 1 extra life: a zombie hit uses it instead of killing you.\n" +
+        "Escape with 100+ points to get your name on the RANKING.\n\n" +
         "<b><color=#FF8080>YOU LOSE IF</color></b>\n" +
         "a zombie touches you with no lives left, time runs out, or you leave with less than 100 points.";
 }

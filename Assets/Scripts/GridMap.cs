@@ -37,6 +37,16 @@ public class GridMap : MonoBehaviour
             walkable.Add(pos);
             walkableList.Add(pos);
         }
+
+        // Solid decorations (checkouts) block their tiles too
+        foreach (MapBlocker blocker in FindObjectsByType<MapBlocker>(FindObjectsSortMode.None))
+        {
+            foreach (Vector3Int cell in blocker.CoveredCells(floor))
+            {
+                walkable.Remove(cell);
+                walkableList.Remove(cell);
+            }
+        }
     }
 
     void Update()

@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 // One zombie comes through the door every 30 seconds.
@@ -19,6 +20,9 @@ public class ZombieSpawner : MonoBehaviour
     public float Interval { get; private set; }
     public float TimeToNext { get; private set; }
     public int ZombieCount { get; private set; }
+
+    // A zombie came in during the game (not the ones already there at the start)
+    public static event Action OnNewZombie;
 
     void OnEnable()
     {
@@ -67,6 +71,7 @@ public class ZombieSpawner : MonoBehaviour
         {
             Spawn();
             TimeToNext = Interval;
+            OnNewZombie?.Invoke();
         }
     }
 

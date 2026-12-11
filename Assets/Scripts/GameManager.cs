@@ -45,7 +45,7 @@ public class GameManager : MonoBehaviour
 
         if (!IsOver)
         {
-            if (k != null && k.escapeKey.wasPressedThisFrame)
+            if (k != null && k.escapeKey.wasPressedThisFrame && !UIBuilder.IsTyping())
             {
                 SetPaused(!IsPaused);
             }
@@ -60,7 +60,7 @@ public class GameManager : MonoBehaviour
                 }
             }
         }
-        else if (k != null && k.rKey.wasPressedThisFrame)
+        else if (k != null && k.rKey.wasPressedThisFrame && !UIBuilder.IsTyping())
         {
             Restart();
         }

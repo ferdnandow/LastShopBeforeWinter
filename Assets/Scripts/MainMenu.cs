@@ -11,8 +11,11 @@ public class MainMenu : MonoBehaviour
 
     GameObject menuGroup;
     GameObject howToGroup;
+    GameObject rankingGroup;
     Button playButton;
     Button backButton;
+    Button rankingBackButton;
+    RankingTable rankingTable;
 
     RectTransform[] flakes;
     float[] flakeSpeed;
@@ -41,6 +44,7 @@ public class MainMenu : MonoBehaviour
         Button[] buttons = UIBuilder.ButtonColumn(menuGroup.transform, new Vector2(0, -60), new Vector2(420, 80), 24,
             ("PLAY", Play),
             ("HOW TO PLAY", ShowHowToPlay),
+            ("RANKING", ShowRanking),
             ("QUIT", Quit));
         playButton = buttons[0];
 
@@ -57,15 +61,42 @@ public class MainMenu : MonoBehaviour
         backButton = UIBuilder.MakeButton(howToGroup.transform, "BACK", HideHowToPlay);
         UIBuilder.Place((RectTransform)backButton.transform, new Vector2(0.5f, 0f), new Vector2(0, 100), new Vector2(360, 80));
 
+        // Ranking screen
+        rankingGroup = UIBuilder.Panel(canvas.transform, "Ranking", UIBuilder.PanelColor).gameObject;
+        Text rankTitle = UIBuilder.Label(rankingGroup.transform, "RANKING", 72, TextAnchor.MiddleCenter, UIBuilder.Ice);
+        UIBuilder.Place(rankTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -110), new Vector2(1200, 100));
+        Text rankHint = UIBuilder.Label(rankingGroup.transform, "Only players who escape get in. Points first, then time left.", 28, TextAnchor.MiddleCenter, UIBuilder.Gold);
+        UIBuilder.Place(rankHint.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -185), new Vector2(1400, 50));
+        rankingTable = new RankingTable(rankingGroup.transform, new Vector2(0, 10), 1000f, 36);
+        rankingBackButton = UIBuilder.MakeButton(rankingGroup.transform, "BACK", HideRanking);
+        UIBuilder.Place((RectTransform)rankingBackButton.transform, new Vector2(0.5f, 0f), new Vector2(0, 100), new Vector2(360, 80));
+        rankingGroup.SetActive(false);
+
         HideHowToPlay();
+    }
+
+    void ShowRanking()
+    {
+        rankingTable.Refresh(-1);
+        menuGroup.SetActive(false);
+        rankingGroup.SetActive(true);
+        UIBuilder.Select(rankingBackButton);
+    }
+
+    void HideRanking()
+    {
+        rankingGroup.SetActive(false);
+        menuGroup.SetActive(true);
+        UIBuilder.Select(playButton);
     }
 
     void Update()
     {
         Keyboard k = Keyboard.current;
-        if (k != null && k.escapeKey.wasPressedThisFrame && howToGroup.activeSelf)
+        if (k != null && k.escapeKey.wasPressedThisFrame)
         {
-            HideHowToPlay();
+            if (howToGroup.activeSelf) HideHowToPlay();
+            if (rankingGroup.activeSelf) HideRanking();
         }
         MoveSnow();
     }
