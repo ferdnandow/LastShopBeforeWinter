@@ -1,20 +1,39 @@
-Put the music (Incompetech) and sound effects (Pixabay) in this folder,
-then drag them onto Assets/Resources/GameAudio.prefab.
+MUSIC
+"Oppressive Gloom" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
 
-Write the credit for every file here (needed for the report):
+"Controlled Chaos" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
 
-Music:
-- Menu: "<title>" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0
-- Game: "<title>" Kevin MacLeod (incompetech.com), Licensed under Creative Commons: By Attribution 4.0
+SOUND EFFECTS (Pixabay)
 
-Sound effects (pixabay.com):
-- pickup low:
-- pickup medium:
-- pickup high:
-- can:
-- zombie spotted:
-- zombie spawn (door):
-- life lost:
-- win:
-- lose:
-- click:
+FONT
+
+LAST SHOP BEFORE WINTER - CREDITS
+
+MUSIC (incompetech.com)
+"Oppressive Gloom" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+
+"Controlled Chaos" Kevin MacLeod (incompetech.com)
+Licensed under Creative Commons: By Attribution 4.0 License
+http://creativecommons.org/licenses/by/4.0/
+
+SOUND EFFECTS (pixabay.com, Pixabay Content License)
+pickup_low.mp3     - "heavy cloth rustle" by freesound_community - LINK
+pickup_medium.mp3  - "Item Pickup" by freesound_community - LINK
+pickup_high.mp3    - "Metallic Clang" by freesound_community - LINK
+can.mp3            - "Empty Beer Can Table Foley Drop 1" by floraphonic - LINK
+zombie_spotted.mp3 - "Zombie SFX" by DRAGON-STUDIO - LINK
+zombie_spawn.mp3   - "Zombie Sound 2" by DRAGON-STUDIO - LINK
+alarm.mp3          - "LAHMIDI_Wafae_2020_alarm" by freesound_community - LINK
+life_lost.mp3      - "young man being hurt" by freesound_community - LINK
+win.mp3            - "success" by Meldix - LINK
+lose.mp3           - "Horror Sting" by Chisper - LINK
+click.mp3          - "Sci-Fi UI Click Sound" by SoundShelfStudio - LINK
+
+FONT
+Exocet Heavy - downloaded from wfonts.com - LINK (licence: see wfonts.com page)

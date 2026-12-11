@@ -33,9 +33,9 @@ public static class Noise
     {
         switch (level)
         {
-            case NoiseLevel.Low: return 5f;
-            case NoiseLevel.Medium: return 9f;
-            default: return 16f;
+            case NoiseLevel.Low: return 4f;
+            case NoiseLevel.Medium: return 7f;
+            default: return 10f;   // was 16 (bigger than the screen): lowered after playtest
         }
     }
 }

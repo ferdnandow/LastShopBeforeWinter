@@ -44,18 +44,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d6938203856b4c59bf9cb68b313a96e9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameAudio
-  menuMusic: {fileID: 0}
-  gameMusic: {fileID: 0}
+  menuMusic: {fileID: 8300000, guid: 63e6f09b0fc5bde4fb84e85f26b33221, type: 3}
+  gameMusic: {fileID: 8300000, guid: 07914e5c98cb03d43b5dd62ad447d218, type: 3}
   musicVolume: 0.5
-  pickupLow: {fileID: 0}
-  pickupMedium: {fileID: 0}
-  pickupHigh: {fileID: 0}
-  can: {fileID: 0}
-  zombieSpotted: {fileID: 0}
-  zombieSpawn: {fileID: 0}
-  lifeLost: {fileID: 0}
-  win: {fileID: 0}
-  lose: {fileID: 0}
-  click: {fileID: 0}
+  pickupLow: {fileID: 8300000, guid: 8a023ee213aaea341af8b3d823c2c867, type: 3}
+  pickupMedium: {fileID: 8300000, guid: 320ab7f856c3f4645a07b3566cded153, type: 3}
+  pickupHigh: {fileID: 8300000, guid: 2b809932a90639840b58fd4f80cc3e7b, type: 3}
+  can: {fileID: 8300000, guid: f4cdf1d304b0ace4ea352224eb9d0df0, type: 3}
+  zombieSpotted: {fileID: 8300000, guid: c2b03a3bf37f20445a4a175f1c64841e, type: 3}
+  zombieSpawn: {fileID: 8300000, guid: 1a4ba9aa7b36c534496aa95037205cd6, type: 3}
+  lifeLost: {fileID: 8300000, guid: 42a57cc4fede8a3419d015868f0a8145, type: 3}
+  win: {fileID: 8300000, guid: c536ee26ceae8d6419621d33fc577058, type: 3}
+  lose: {fileID: 8300000, guid: 8a5303df0c954e9469073fed979befcc, type: 3}
+  click: {fileID: 8300000, guid: 09f5b0d555127754099e2e00c5f9f5fb, type: 3}
+  alarm: {fileID: 8300000, guid: 2d4451097ffee6e43a36f4e8492101c9, type: 3}
   sfxVolume: 0.8
   minGap: 0.4
