@@ -54,9 +54,9 @@ public class MainMenu : MonoBehaviour
         Text howTitle = UIBuilder.Label(howToGroup.transform, "HOW TO PLAY", 72, TextAnchor.MiddleCenter, UIBuilder.Ice);
         UIBuilder.Place(howTitle.rectTransform, new Vector2(0.5f, 1f), new Vector2(0, -110), new Vector2(1200, 100));
 
-        Text body = UIBuilder.Label(howToGroup.transform, UIBuilder.HowToPlayText, 28, TextAnchor.UpperCenter, UIBuilder.TextColor);
+        Text body = UIBuilder.Label(howToGroup.transform, UIBuilder.HowToPlayText, 26, TextAnchor.UpperCenter, UIBuilder.TextColor);
         body.supportRichText = true;
-        UIBuilder.Place(body.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 0), new Vector2(1600, 700));
+        UIBuilder.Place(body.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 40), new Vector2(1700, 680));
 
         backButton = UIBuilder.MakeButton(howToGroup.transform, "BACK", HideHowToPlay);
         UIBuilder.Place((RectTransform)backButton.transform, new Vector2(0.5f, 0f), new Vector2(0, 100), new Vector2(360, 80));

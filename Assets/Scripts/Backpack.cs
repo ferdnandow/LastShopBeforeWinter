@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Goes on the Player. Press E or Space to take the nearest item, Q to drop the last one.
+// Goes on the Player. Press E or Space to take the nearest item, Q to throw away the last one.
 // (CA1 said E. Space was added after playtesting because it felt easier.)
 // Adds points and weight, slows the player down and makes noise.
 [RequireComponent(typeof(PlayerMovement))]
@@ -121,6 +121,8 @@ public class Backpack : MonoBehaviour
 
     // After playtest: once the bag was heavy there was nothing left to do.
     // Now you can give up the last item to run faster. You lose its points (risk vs reward).
+    // Second playtest: dropped items could be stockpiled by the exit and grabbed at the end,
+    // so a thrown-away item is now gone for good.
     void DropLast()
     {
         while (carried.Count > 0 && carried.Peek() == null) carried.Pop();
@@ -139,12 +141,10 @@ public class Backpack : MonoBehaviour
         float speedBefore = movement != null ? SpeedForWeight(Weight + item.weight) : 1f;
         movement.SetSpeedMultiplier(SpeedForWeight(Weight));
 
-        // Back on the floor where the player stands, so it can be picked up again
-        item.transform.position = transform.position;
-        item.gameObject.SetActive(true);
+        Destroy(item.gameObject);
 
-        HudMessage.Show("Dropped " + item.itemName + (item.points > 0 ? "  (-" + item.points + ")" : ""), HudMessage.Gold);
-        WorldFx.Popup(item.transform.position, item.points > 0 ? "-" + item.points : "DROP", HudMessage.Bad);
+        HudMessage.Show("Threw away the " + item.itemName + (item.points > 0 ? "  (-" + item.points + ")" : ""), HudMessage.Gold);
+        WorldFx.Popup(transform.position, item.points > 0 ? "-" + item.points : "GONE", HudMessage.Bad);
         if (SpeedForWeight(Weight) > speedBefore)
         {
             WorldFx.Popup(transform.position + Vector3.up * 0.8f, "LIGHTER! SPEED " + Mathf.RoundToInt(SpeedForWeight(Weight) * 100f) + "%",

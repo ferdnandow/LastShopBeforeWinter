@@ -190,18 +190,16 @@ public static class UIBuilder
         "Grab winter supplies in the shopping centre and reach the EXIT on the right\n" +
         "with at least 100 points before the 5 minutes run out.\n\n" +
         "<b><color=#9FD3FF>CONTROLS</color></b>\n" +
-        "WASD - move        SPACE (or E) - pick up        Q - drop last item        Esc - pause\n\n" +
+        "WASD - move        SPACE (or E) - pick up        Q - throw away last item        Esc - pause\n\n" +
         "<b><color=#9FD3FF>NO RISK? NO REWARD!</color></b>\n" +
-        "Every item makes noise. Noise brings new zombies faster and pulls nearby zombies to it.\n" +
-        "The ring on the floor shows how far the noise goes: zombies inside it heard you.\n" +
-        "Zombies only chase you when they SEE you. Break line of sight behind shelves to lose them.\n" +
-        "A heavy bag slows you down: 0-5 kg normal, 5-10 kg 80%, 10-15 kg 70%. Max 15 kg.\n" +
-        "Too slow? Press Q to drop the last item you took (you lose its points).\n" +
-        "Empty cans on the floor are traps: step on one and every zombie hears it.\n" +
-        "Energy drink: no points, but 3 seconds of extra speed. New ones keep appearing.\n" +
-        "The rarest items (sleeping bag, jacket, medicine) appear near the zombie door.\n" +
-        "Medicine gives you 1 extra life: a zombie hit uses it instead of killing you.\n" +
-        "Escape with 100+ points to get your name on the RANKING.\n\n" +
+        "Every item makes noise. The ring shows how far: zombies inside it heard you.\n" +
+        "Noise also brings new zombies faster. Over time they drift towards you.\n" +
+        "Zombies can't see behind their back. Break line of sight to lose a chase.\n" +
+        "Heavy bag = slower: 0-5 kg 100%, 5-10 kg 80%, 10-15 kg 70%. Max 15 kg.\n" +
+        "Q throws away the last item: lighter, but its points are gone for good.\n" +
+        "Cans on the floor are traps. Energy drink: 3 seconds of extra speed.\n" +
+        "Rarest items appear near the zombie door. Medicine = 1 extra life.\n" +
+        "Escape with 100+ points to get on the RANKING.\n\n" +
         "<b><color=#FF8080>YOU LOSE IF</color></b>\n" +
         "a zombie touches you with no lives left, or time runs out.\n" +
         "The EXIT only opens with 100+ points.";

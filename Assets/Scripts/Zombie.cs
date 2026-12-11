@@ -19,6 +19,13 @@ public class Zombie : MonoBehaviour
 
     [Header("Senses")]
     public float sightRange = 10f;       // tiles
+    [Tooltip("Blind spot behind the zombie, in degrees. It sees in front and to the sides, never behind.")]
+    public float blindSpotAngle = 90f;
+    [Tooltip("Right next to it, the zombie notices you even from behind")]
+    public float closeSense = 1.2f;
+    [Tooltip("Chance that a new wander spot is picked near the player instead of near the zombie")]
+    [Range(0f, 1f)] public float huntChance = 0.4f;
+    public float huntRadius = 7f;
     public float searchRadius = 3f;      // after losing you it keeps searching around that spot
     public float wanderRadius = 6f;
     [Tooltip("Half the zombie's width, used so it doesn't cut through shelf corners")]
@@ -44,6 +51,7 @@ public class Zombie : MonoBehaviour
     private Vector3 lastSeen;
     private bool seesPlayer;
     private float stunTimer;
+    private Vector2 facing = Vector2.right;   // where it looks: the way it walks
 
     // Stuck check: if it hasn't really moved for a while, it's caught on a corner
     // or another zombie, so it steps back to the middle of its tile and finds a new way.
@@ -201,6 +209,12 @@ public class Zombie : MonoBehaviour
         {
             sr.flipX = newPos.x < rb.position.x;
         }
+        // Look the way it walks (turns smoothly, so it doesn't spin round every tile)
+        Vector2 walk = newPos - rb.position;
+        if (walk.sqrMagnitude > 0.000001f)
+        {
+            facing = Vector2.Lerp(facing, walk.normalized, 0.15f).normalized;
+        }
         float maxSpeed = (CurrentState == State.Chase ? speed :
                           CurrentState == State.Investigate ? investigateSpeed : wanderSpeed) * 1.2f;
         Vector2 step = KeepApart(newPos, newPos - rb.position, map) - rb.position;
@@ -305,7 +319,11 @@ public class Zombie : MonoBehaviour
     {
         GridMap map = GridMap.Instance;
         Vector3 player = map.target.position;
-        if (Vector2.Distance(transform.position, player) > sightRange) return false;
+        Vector2 toPlayer = player - transform.position;
+        float dist = toPlayer.magnitude;
+        if (dist > sightRange) return false;
+        // Blind only when you're behind its back (unless you're right next to it)
+        if (dist > closeSense && Vector2.Angle(-facing, toPlayer) < blindSpotAngle * 0.5f) return false;
         return map.HasLineOfSight(transform.position, player);
     }
 
@@ -315,6 +333,9 @@ public class Zombie : MonoBehaviour
         if (CurrentState == State.Chase) return;
         if (Vector2.Distance(transform.position, position) > Noise.HearingRange(level)) return;
         GoTo(position, State.Investigate);
+        // Turns towards the noise
+        Vector2 toNoise = position - transform.position;
+        if (toNoise.sqrMagnitude > 0.01f) facing = toNoise.normalized;
     }
 
     void GoTo(Vector3 target, State state)
@@ -324,9 +345,17 @@ public class Zombie : MonoBehaviour
         SetState(state);
     }
 
+    // After playtest: zombies come in on the left and only wandered near themselves,
+    // so the player could hide on the right side for the whole game.
+    // Now some wander spots are picked around the player: the horde slowly drifts your way
+    // without knowing exactly where you are.
     void PickWanderSpot()
     {
-        GoTo(GridMap.Instance.RandomWalkableNear(transform.position, wanderRadius), State.Wander);
+        GridMap map = GridMap.Instance;
+        bool hunt = map.target != null && Random.value < huntChance;
+        Vector3 spot = hunt ? map.RandomWalkableNear(map.target.position, huntRadius)
+                            : map.RandomWalkableNear(transform.position, wanderRadius);
+        GoTo(spot, State.Wander);
     }
 
     void SetState(State state)
