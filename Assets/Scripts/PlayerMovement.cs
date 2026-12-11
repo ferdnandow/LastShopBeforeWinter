@@ -7,6 +7,9 @@ public class PlayerMovement : MonoBehaviour
     private float speedMultiplier = 1f;   // 1 = normal, 0.8 or 0.6 when heavy
 
     public float boostMultiplier = 1.5f;  // energy drink speed
+
+    [Tooltip("Same value as the zombie's: one zombie and the player push equally hard, two zombies win")]
+    public float pushStrength = 60f;
     private float boostTimer = 0f;
 
     private Rigidbody2D rb;
@@ -39,7 +42,11 @@ public class PlayerMovement : MonoBehaviour
     {
        
         float boost = boostTimer > 0f ? boostMultiplier : 1f;
-        rb.linearVelocity = input * baseSpeed * speedMultiplier * boost;
+        Vector2 wanted = input * baseSpeed * speedMultiplier * boost;
+        // Push towards the wanted speed with a limited force, so carts and zombies
+        // push back. Free movement still feels instant (full speed in about 0.1 s).
+        Vector2 force = (wanted - rb.linearVelocity) * rb.mass / Time.fixedDeltaTime;
+        rb.AddForce(Vector2.ClampMagnitude(force, pushStrength));
     }
 
    

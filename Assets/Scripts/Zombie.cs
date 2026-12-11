@@ -25,6 +25,8 @@ public class Zombie : MonoBehaviour
     public float bodyRadius = 0.35f;
     [Tooltip("How close two zombies can get before they push each other apart")]
     public float personalSpace = 0.7f;
+    [Tooltip("Same value as the player's: one zombie can't out-push the player, two can")]
+    public float pushStrength = 60f;
 
     // Every zombie in the shop, so they can keep apart from each other
     private static readonly List<Zombie> all = new List<Zombie>();
@@ -45,6 +47,14 @@ public class Zombie : MonoBehaviour
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        // A real physics body with the same mass as the player, so pushing is fair
+        rb.bodyType = RigidbodyType2D.Dynamic;
+        rb.gravityScale = 0f;
+        rb.mass = 1f;
+        rb.linearDamping = 0f;
+        rb.freezeRotation = true;
+        rb.interpolation = RigidbodyInterpolation2D.Interpolate;
+        rb.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
         sr = GetComponent<SpriteRenderer>();
         glow = GetComponent<GlowLight>();
         if (glow != null) baseGlow = glow.intensity;
@@ -128,7 +138,11 @@ public class Zombie : MonoBehaviour
         if (map == null || map.target == null) return;
 
         Vector2 newPos = rb.position;
-        if (stunTimer > 0f) return;
+        if (stunTimer > 0f)
+        {
+            Drive(Vector2.zero, 0f);
+            return;
+        }
 
         if (CurrentState == State.Chase && seesPlayer)
         {
@@ -170,7 +184,18 @@ public class Zombie : MonoBehaviour
         {
             sr.flipX = newPos.x < rb.position.x;
         }
-        rb.MovePosition(KeepApart(newPos, map));
+        float maxSpeed = (CurrentState == State.Chase ? speed :
+                          CurrentState == State.Investigate ? investigateSpeed : wanderSpeed) * 1.2f;
+        Vector2 step = KeepApart(newPos, map) - rb.position;
+        Drive(step / Time.fixedDeltaTime, maxSpeed);
+    }
+
+    // Pushes towards the wanted speed with the same limited force as the player
+    void Drive(Vector2 wanted, float maxSpeed)
+    {
+        wanted = Vector2.ClampMagnitude(wanted, maxSpeed);
+        Vector2 force = (wanted - rb.linearVelocity) * rb.mass / Time.fixedDeltaTime;
+        rb.AddForce(Vector2.ClampMagnitude(force, pushStrength));
     }
 
     // Zombies don't walk through each other: if one is too close, step aside.
@@ -264,6 +289,7 @@ public class Zombie : MonoBehaviour
             {
                 rb.position = target;
                 transform.position = target;
+                rb.linearVelocity = Vector2.zero;
                 break;
             }
         }
