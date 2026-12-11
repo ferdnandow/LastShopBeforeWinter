@@ -1,8 +1,9 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-// Goes on the Player. Press E or Space to take the nearest item.
+// Goes on the Player. Press E or Space to take the nearest item, Q to drop the last one.
 // (CA1 said E. Space was added after playtesting because it felt easier.)
 // Adds points and weight, slows the player down and makes noise.
 [RequireComponent(typeof(PlayerMovement))]
@@ -16,7 +17,9 @@ public class Backpack : MonoBehaviour
     public float normalUpTo = 5f;      // 0 to 5 kg: 100%
     public float slowUpTo = 10f;       // 5 to 10 kg: 80%
     public float slowMultiplier = 0.8f;
-    public float verySlowMultiplier = 0.6f; // above 10 kg
+    // Was 0.6: after playtest a heavy bag (2.4) was slower than a chasing zombie (2.8), so any chase was lost.
+    // 0.7 = 2.8, the same speed: the zombie can't catch up, but you have to break line of sight to lose it.
+    public float verySlowMultiplier = 0.7f; // above 10 kg
 
     public int Points { get; private set; }
     public float Weight { get; private set; }
@@ -34,6 +37,9 @@ public class Backpack : MonoBehaviour
     public event Action OnChanged;
 
     private PlayerMovement movement;
+
+    // Items in the bag, last one on top. Kept (hidden) so they can be dropped again.
+    private readonly Stack<Item> carried = new Stack<Item>();
 
     void Awake()
     {
@@ -57,6 +63,10 @@ public class Backpack : MonoBehaviour
         if (k.eKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame)
         {
             TryPickUp();
+        }
+        else if (k.qKey.wasPressedThisFrame)
+        {
+            DropLast();
         }
     }
 
@@ -100,11 +110,46 @@ public class Backpack : MonoBehaviour
         float speedNow = SpeedForWeight(Weight);
         if (speedNow < speedBefore)
         {
-            WorldFx.Popup(transform.position + Vector3.up * 0.8f, "HEAVY! SPEED " + Mathf.RoundToInt(speedNow * 100f) + "%",
+            WorldFx.Popup(transform.position + Vector3.up * 0.8f, "HEAVY! SPEED " + Mathf.RoundToInt(speedNow * 100f) + "%  (Q TO DROP)",
                           new Color(1f, 0.6f, 0.3f), 34);
         }
 
-        Destroy(item.gameObject);
+        item.gameObject.SetActive(false);
+        carried.Push(item);
+        OnChanged?.Invoke();
+    }
+
+    // After playtest: once the bag was heavy there was nothing left to do.
+    // Now you can give up the last item to run faster. You lose its points (risk vs reward).
+    void DropLast()
+    {
+        while (carried.Count > 0 && carried.Peek() == null) carried.Pop();
+        if (carried.Count == 0)
+        {
+            HudMessage.Show("Your bag is empty.", HudMessage.Bad);
+            return;
+        }
+
+        Item item = carried.Pop();
+        Points -= item.points;
+        Weight = Mathf.Max(0f, Weight - item.weight);
+        ItemsTaken--;
+        if (item.extraLives > 0) Lives = Mathf.Max(0, Lives - item.extraLives);
+
+        float speedBefore = movement != null ? SpeedForWeight(Weight + item.weight) : 1f;
+        movement.SetSpeedMultiplier(SpeedForWeight(Weight));
+
+        // Back on the floor where the player stands, so it can be picked up again
+        item.transform.position = transform.position;
+        item.gameObject.SetActive(true);
+
+        HudMessage.Show("Dropped " + item.itemName + (item.points > 0 ? "  (-" + item.points + ")" : ""), HudMessage.Gold);
+        WorldFx.Popup(item.transform.position, item.points > 0 ? "-" + item.points : "DROP", HudMessage.Bad);
+        if (SpeedForWeight(Weight) > speedBefore)
+        {
+            WorldFx.Popup(transform.position + Vector3.up * 0.8f, "LIGHTER! SPEED " + Mathf.RoundToInt(SpeedForWeight(Weight) * 100f) + "%",
+                          HudMessage.Good, 34);
+        }
         OnChanged?.Invoke();
     }
 

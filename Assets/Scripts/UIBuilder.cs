@@ -190,12 +190,13 @@ public static class UIBuilder
         "Grab winter supplies in the shopping centre and reach the EXIT on the right\n" +
         "with at least 100 points before the 5 minutes run out.\n\n" +
         "<b><color=#9FD3FF>CONTROLS</color></b>\n" +
-        "WASD - move        SPACE (or E) - pick up        Esc - pause\n\n" +
+        "WASD - move        SPACE (or E) - pick up        Q - drop last item        Esc - pause\n\n" +
         "<b><color=#9FD3FF>NO RISK? NO REWARD!</color></b>\n" +
         "Every item makes noise. Noise brings new zombies faster and pulls nearby zombies to it.\n" +
         "The ring on the floor shows how far the noise goes: zombies inside it heard you.\n" +
         "Zombies only chase you when they SEE you. Break line of sight behind shelves to lose them.\n" +
-        "A heavy bag slows you down: 0-5 kg normal, 5-10 kg 80%, 10-15 kg 60%. Max 15 kg.\n" +
+        "A heavy bag slows you down: 0-5 kg normal, 5-10 kg 80%, 10-15 kg 70%. Max 15 kg.\n" +
+        "Too slow? Press Q to drop the last item you took (you lose its points).\n" +
         "Empty cans on the floor are traps: step on one and every zombie hears it.\n" +
         "Energy drink: no points, but 3 seconds of extra speed. New ones keep appearing.\n" +
         "The rarest items (sleeping bag, jacket, medicine) appear near the zombie door.\n" +

@@ -11310,7 +11310,7 @@ MonoBehaviour:
   normalUpTo: 5
   slowUpTo: 10
   slowMultiplier: 0.8
-  verySlowMultiplier: 0.6
+  verySlowMultiplier: 0.7
 --- !u!1 &1910000001
 GameObject:
   m_ObjectHideFlags: 0

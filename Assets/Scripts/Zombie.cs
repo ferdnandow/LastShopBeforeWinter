@@ -44,6 +44,14 @@ public class Zombie : MonoBehaviour
     private bool seesPlayer;
     private float stunTimer;
 
+    // Stuck check: if it hasn't really moved for a while, it's caught on a corner
+    // or another zombie, so it steps back to the middle of its tile and finds a new way.
+    [Tooltip("Seconds without real movement before the zombie looks for another way")]
+    public float stuckTime = 0.75f;
+    private Vector2 stuckCheckPos;
+    private float stuckTimer;
+    private int unstickTries;
+
     void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
@@ -188,6 +196,42 @@ public class Zombie : MonoBehaviour
                           CurrentState == State.Investigate ? investigateSpeed : wanderSpeed) * 1.2f;
         Vector2 step = KeepApart(newPos, map) - rb.position;
         Drive(step / Time.fixedDeltaTime, maxSpeed);
+
+        // Running straight at a visible player is handled by NextStep, so only check paths
+        bool following = !(CurrentState == State.Chase && seesPlayer) && pathIndex < path.Count;
+        CheckStuck(following);
+    }
+
+    void CheckStuck(bool trying)
+    {
+        if (!trying)
+        {
+            stuckTimer = 0f;
+            stuckCheckPos = rb.position;
+            if (pathIndex >= path.Count) unstickTries = 0;
+            return;
+        }
+        stuckTimer += Time.fixedDeltaTime;
+        if (stuckTimer < stuckTime) return;
+
+        if (Vector2.Distance(rb.position, stuckCheckPos) < 0.15f) Unstick();
+        stuckTimer = 0f;
+        stuckCheckPos = rb.position;
+    }
+
+    void Unstick()
+    {
+        GridMap map = GridMap.Instance;
+        unstickTries++;
+        // First try: same destination. After that: somewhere else, so a queue of zombies spreads out.
+        Vector3 goal = unstickTries <= 1 && path.Count > 0
+            ? path[path.Count - 1]
+            : map.RandomWalkableNear(transform.position, wanderRadius);
+        Vector3 cellCentre = map.CellCenter(map.NearestWalkable(transform.position));
+        path = map.FindPath(cellCentre, goal);
+        path.Insert(0, cellCentre);
+        pathIndex = 0;
+        if (unstickTries > 1 && CurrentState == State.Investigate) SetState(State.Wander);
     }
 
     // Pushes towards the wanted speed with the same limited force as the player
