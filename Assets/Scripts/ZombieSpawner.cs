@@ -94,7 +94,11 @@ public class ZombieSpawner : MonoBehaviour
         Vector3 pos = door.position;
         if (GridMap.Instance != null)
         {
-            pos = GridMap.Instance.CellCenter(GridMap.Instance.NearestWalkable(door.position));
+            // One tile inside the shop, not in the doorway: a zombie standing in the doorway
+            // could be shoved out of the map by the next one coming in
+            Vector3 inward = new Vector3(door.position.x > 0f ? -1f : 1f, 0f, 0f);
+            pos = GridMap.Instance.CellCenter(GridMap.Instance.NearestWalkable(door.position + inward));
+            pos += (Vector3)(UnityEngine.Random.insideUnitCircle * 0.15f);
         }
         Door doorAnim = door.GetComponent<Door>();
         if (doorAnim != null) doorAnim.OpenFor(1.2f);

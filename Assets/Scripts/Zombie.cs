@@ -35,6 +35,7 @@ public class Zombie : MonoBehaviour
 
     private Rigidbody2D rb;
     private SpriteRenderer sr;
+    private Collider2D solidBody;
     private GlowLight glow;
     private float baseGlow;
 
@@ -74,11 +75,19 @@ public class Zombie : MonoBehaviour
         body.transform.SetParent(transform, false);
         CircleCollider2D solid = body.AddComponent<CircleCollider2D>();
         solid.radius = bodyRadius * 0.85f;
+        solidBody = solid;
     }
 
     void OnEnable()
     {
         Noise.OnNoiseAt += Hear;
+        // Zombie bodies don't hit each other with physics (two of them head-on in a
+        // one-tile aisle pushed equally hard and both got stuck forever).
+        // They still keep apart with KeepApart, which can give way. Carts and the player still collide.
+        foreach (Zombie other in all)
+        {
+            if (other.solidBody != null && solidBody != null) Physics2D.IgnoreCollision(solidBody, other.solidBody);
+        }
         all.Add(this);
     }
 
@@ -194,7 +203,7 @@ public class Zombie : MonoBehaviour
         }
         float maxSpeed = (CurrentState == State.Chase ? speed :
                           CurrentState == State.Investigate ? investigateSpeed : wanderSpeed) * 1.2f;
-        Vector2 step = KeepApart(newPos, map) - rb.position;
+        Vector2 step = KeepApart(newPos, newPos - rb.position, map) - rb.position;
         Drive(step / Time.fixedDeltaTime, maxSpeed);
 
         // Running straight at a visible player is handled by NextStep, so only check paths
@@ -223,13 +232,29 @@ public class Zombie : MonoBehaviour
     {
         GridMap map = GridMap.Instance;
         unstickTries++;
+        // Pushed off the walkable floor (out through a doorway or into a shelf): put it back
+        if (!map.IsWalkable(rb.position))
+        {
+            Vector3 back = map.CellCenter(map.NearestWalkable(transform.position));
+            rb.position = back;
+            transform.position = back;
+            rb.linearVelocity = Vector2.zero;
+        }
         // First try: same destination. After that: somewhere else, so a queue of zombies spreads out.
         Vector3 goal = unstickTries <= 1 && path.Count > 0
             ? path[path.Count - 1]
             : map.RandomWalkableNear(transform.position, wanderRadius);
-        Vector3 cellCentre = map.CellCenter(map.NearestWalkable(transform.position));
-        path = map.FindPath(cellCentre, goal);
-        path.Insert(0, cellCentre);
+        if (unstickTries <= 1)
+        {
+            // Caught on a shelf corner: back to the middle of the tile, then on
+            Vector3 cellCentre = map.CellCenter(map.NearestWalkable(transform.position));
+            path = map.FindPath(cellCentre, goal);
+            path.Insert(0, cellCentre);
+        }
+        else
+        {
+            path = map.FindPath(transform.position, goal);
+        }
         pathIndex = 0;
         if (unstickTries > 1 && CurrentState == State.Investigate) SetState(State.Wander);
     }
@@ -244,7 +269,7 @@ public class Zombie : MonoBehaviour
 
     // Zombies don't walk through each other: if one is too close, step aside.
     // Each one moves half the overlap, so together they end up just touching.
-    Vector2 KeepApart(Vector2 pos, GridMap map)
+    Vector2 KeepApart(Vector2 pos, Vector2 move, GridMap map)
     {
         Vector2 push = Vector2.zero;
         foreach (Zombie other in all)
@@ -258,6 +283,16 @@ public class Zombie : MonoBehaviour
             push += diff.normalized * (personalSpace - dist) * 0.5f;
         }
         if (push == Vector2.zero) return pos;
+
+        // Never push harder than the zombie walks, so it always makes some progress.
+        // Head-on in a narrow aisle it slides to one side and squeezes past instead of stopping.
+        float limit = Mathf.Max(move.magnitude * 0.7f, 0.01f);
+        if (move.sqrMagnitude > 0.000001f && Vector2.Dot(push, move) < 0f)
+        {
+            Vector2 side = new Vector2(-move.y, move.x).normalized * (all.IndexOf(this) % 2 == 0 ? 1f : -1f);
+            push += side * push.magnitude;
+        }
+        push = Vector2.ClampMagnitude(push, limit);
 
         // Never get pushed into a shelf
         if (map.IsWalkable(pos + push)) return pos + push;
