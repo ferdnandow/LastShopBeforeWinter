@@ -23,6 +23,11 @@ public class Zombie : MonoBehaviour
     public float wanderRadius = 6f;
     [Tooltip("Half the zombie's width, used so it doesn't cut through shelf corners")]
     public float bodyRadius = 0.35f;
+    [Tooltip("How close two zombies can get before they push each other apart")]
+    public float personalSpace = 0.7f;
+
+    // Every zombie in the shop, so they can keep apart from each other
+    private static readonly List<Zombie> all = new List<Zombie>();
 
     public State CurrentState { get; private set; } = State.Wander;
 
@@ -43,16 +48,26 @@ public class Zombie : MonoBehaviour
         sr = GetComponent<SpriteRenderer>();
         glow = GetComponent<GlowLight>();
         if (glow != null) baseGlow = glow.intensity;
+
+        // The main collider is a trigger (to catch the player), so it passes through things.
+        // This solid body lets the zombie shove shopping carts out of its way.
+        GameObject body = new GameObject("Body");
+        body.layer = gameObject.layer;
+        body.transform.SetParent(transform, false);
+        CircleCollider2D solid = body.AddComponent<CircleCollider2D>();
+        solid.radius = bodyRadius * 0.85f;
     }
 
     void OnEnable()
     {
         Noise.OnNoiseAt += Hear;
+        all.Add(this);
     }
 
     void OnDisable()
     {
         Noise.OnNoiseAt -= Hear;
+        all.Remove(this);
     }
 
     void Start()
@@ -155,7 +170,31 @@ public class Zombie : MonoBehaviour
         {
             sr.flipX = newPos.x < rb.position.x;
         }
-        rb.MovePosition(newPos);
+        rb.MovePosition(KeepApart(newPos, map));
+    }
+
+    // Zombies don't walk through each other: if one is too close, step aside.
+    // Each one moves half the overlap, so together they end up just touching.
+    Vector2 KeepApart(Vector2 pos, GridMap map)
+    {
+        Vector2 push = Vector2.zero;
+        foreach (Zombie other in all)
+        {
+            if (other == this) continue;
+            Vector2 diff = pos - other.rb.position;
+            float dist = diff.magnitude;
+            if (dist >= personalSpace) continue;
+            // Exactly on top of each other: pick a side so they can separate
+            if (dist < 0.001f) diff = new Vector2(all.IndexOf(this) % 2 == 0 ? 1f : -1f, 0.3f);
+            push += diff.normalized * (personalSpace - dist) * 0.5f;
+        }
+        if (push == Vector2.zero) return pos;
+
+        // Never get pushed into a shelf
+        if (map.IsWalkable(pos + push)) return pos + push;
+        if (map.IsWalkable(pos + new Vector2(push.x, 0f))) return pos + new Vector2(push.x, 0f);
+        if (map.IsWalkable(pos + new Vector2(0f, push.y))) return pos + new Vector2(0f, push.y);
+        return pos;
     }
 
     bool CanSeePlayer()
