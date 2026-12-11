@@ -72,6 +72,7 @@ public class Backpack : MonoBehaviour
             return;
         }
 
+        float speedBefore = SpeedForWeight(Weight);
         Points += item.points;
         Weight += item.weight;
         ItemsTaken++;
@@ -93,6 +94,15 @@ public class Backpack : MonoBehaviour
         string msg = item.points > 0 ? "+" + item.points + " " + item.itemName : item.itemName + ": speed boost!";
         if (item.extraLives > 0) msg += "  +1 LIFE";
         HudMessage.Show(msg + "  (" + item.noise.ToString().ToLower() + " noise)", HudMessage.Good);
+
+        // Floating feedback over the item, and a warning when the bag makes you slower
+        WorldFx.Popup(item.transform.position, item.points > 0 ? "+" + item.points : "SPEED!", HudMessage.Good);
+        float speedNow = SpeedForWeight(Weight);
+        if (speedNow < speedBefore)
+        {
+            WorldFx.Popup(transform.position + Vector3.up * 0.8f, "HEAVY! SPEED " + Mathf.RoundToInt(speedNow * 100f) + "%",
+                          new Color(1f, 0.6f, 0.3f), 34);
+        }
 
         Destroy(item.gameObject);
         OnChanged?.Invoke();

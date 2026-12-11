@@ -84,9 +84,9 @@ public static class UIBuilder
 
     public static Text Label(Transform parent, string text, int size, TextAnchor anchor, Color color)
     {
-        GameObject go = new GameObject("Text", typeof(RectTransform), typeof(Text));
+        GameObject go = new GameObject("Text", typeof(RectTransform), typeof(CapsText));
         go.transform.SetParent(parent, false);
-        Text t = go.GetComponent<Text>();
+        Text t = go.GetComponent<CapsText>();
         t.font = Font;
         t.text = text;
         t.fontSize = size;
@@ -193,6 +193,7 @@ public static class UIBuilder
         "WASD - move        SPACE (or E) - pick up        Esc - pause\n\n" +
         "<b><color=#9FD3FF>NO RISK? NO REWARD!</color></b>\n" +
         "Every item makes noise. Noise brings new zombies faster and pulls nearby zombies to it.\n" +
+        "The ring on the floor shows how far the noise goes: zombies inside it heard you.\n" +
         "Zombies only chase you when they SEE you. Break line of sight behind shelves to lose them.\n" +
         "A heavy bag slows you down: 0-5 kg normal, 5-10 kg 80%, 10-15 kg 60%. Max 15 kg.\n" +
         "Empty cans on the floor are traps: step on one and every zombie hears it.\n" +
@@ -201,7 +202,8 @@ public static class UIBuilder
         "Medicine gives you 1 extra life: a zombie hit uses it instead of killing you.\n" +
         "Escape with 100+ points to get your name on the RANKING.\n\n" +
         "<b><color=#FF8080>YOU LOSE IF</color></b>\n" +
-        "a zombie touches you with no lives left, time runs out, or you leave with less than 100 points.";
+        "a zombie touches you with no lives left, or time runs out.\n" +
+        "The EXIT only opens with 100+ points.";
 }
 
 // Short messages at the bottom of the screen ("+20 Boots", "CLANG!")

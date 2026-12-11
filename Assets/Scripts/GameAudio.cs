@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-public enum Sfx { PickupLow, PickupMedium, PickupHigh, Can, ZombieSpotted, ZombieSpawn, LifeLost, Win, Lose, Click }
+public enum Sfx { PickupLow, PickupMedium, PickupHigh, Can, ZombieSpotted, ZombieSpawn, LifeLost, Win, Lose, Click, Alarm }
 
 // All music and sound effects. Lives in Assets/Resources/GameAudio.prefab:
 // drag the sound files onto that prefab in the Inspector.
@@ -27,6 +27,8 @@ public class GameAudio : MonoBehaviour
     public AudioClip win;
     public AudioClip lose;
     public AudioClip click;
+    [Tooltip("Alarm when a new zombie comes in (with the red screen flash)")]
+    public AudioClip alarm;
     [Range(0f, 1f)] public float sfxVolume = 0.8f;
 
     [Tooltip("Same sound can't repeat faster than this (stops 3 zombies groaning at once)")]
@@ -124,6 +126,7 @@ public class GameAudio : MonoBehaviour
             case Sfx.LifeLost: return lifeLost;
             case Sfx.Win: return win;
             case Sfx.Lose: return lose;
+            case Sfx.Alarm: return alarm;
             default: return click;
         }
     }

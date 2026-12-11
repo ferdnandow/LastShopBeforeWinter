@@ -24,6 +24,10 @@ public class GameManager : MonoBehaviour
     public bool Won { get; private set; }
     public string EndTitle { get; private set; } = "";
     public string EndMessage { get; private set; } = "";
+    public string EndCause { get; private set; } = "";
+
+    // Times the player reached the exit without enough points (for the playtest log)
+    public int LowExitTries { get; private set; }
 
     public event Action OnEnded;
     public event Action<bool> OnPauseChanged;
@@ -56,7 +60,7 @@ public class GameManager : MonoBehaviour
                 if (TimeLeft <= 0f)
                 {
                     TimeLeft = 0f;
-                    Lose("Time is up. Winter caught you inside.");
+                    Lose("Time is up. Winter caught you inside.", "Time");
                 }
             }
         }
@@ -80,22 +84,25 @@ public class GameManager : MonoBehaviour
 
         if (bag.Points >= pointsToWin)
         {
-            End(true, "YOU SURVIVED", "You escaped with " + bag.Points + " points of supplies.");
+            End(true, "YOU SURVIVED", "You escaped with " + bag.Points + " points of supplies.", "Escaped");
         }
         else
         {
-            Lose("You left with only " + bag.Points + " points. Not enough to survive the winter.");
+            // After playtest: leaving by accident ended the run. Now the exit just tells you what's missing.
+            LowExitTries++;
+            HudMessage.Show("Not enough to survive the winter! You need " + (pointsToWin - bag.Points) + " more points.", HudMessage.Bad);
         }
     }
 
-    public void Lose(string reason)
+    public void Lose(string reason, string cause = "Zombie")
     {
         if (!IsPlaying) return;
-        End(false, "GAME OVER", reason);
+        End(false, "GAME OVER", reason, cause);
     }
 
-    void End(bool won, string title, string message)
+    void End(bool won, string title, string message, string cause)
     {
+        EndCause = cause;
         IsOver = true;
         Won = won;
         EndTitle = title;
@@ -103,6 +110,11 @@ public class GameManager : MonoBehaviour
         Time.timeScale = 0f;
         Debug.Log(title + " - " + message);
         GameAudio.Play(won ? Sfx.Win : Sfx.Lose);
+        if (backpack != null)
+        {
+            PlaytestLog.Write(won, cause, backpack.Points, backpack.ItemsTaken, backpack.Weight, timeLimit - TimeLeft,
+                              zombies != null ? zombies.ZombieCount : 0, backpack.Lives, LowExitTries);
+        }
         OnEnded?.Invoke();
     }
 

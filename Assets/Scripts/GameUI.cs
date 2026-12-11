@@ -36,12 +36,14 @@ public class GameUI : MonoBehaviour
     {
         HudMessage.OnMessage += ShowMessage;
         ZombieSpawner.OnNewZombie += ShowNewZombie;
+        Noise.OnNoiseAt += ShowNoise;
     }
 
     void OnDisable()
     {
         HudMessage.OnMessage -= ShowMessage;
         ZombieSpawner.OnNewZombie -= ShowNewZombie;
+        Noise.OnNoiseAt -= ShowNoise;
         if (game != null)
         {
             game.OnEnded -= ShowEnd;
@@ -57,6 +59,7 @@ public class GameUI : MonoBehaviour
         game.OnEnded += ShowEnd;
         game.OnPauseChanged += ShowPause;
 
+        WorldFx.Create();
         Canvas canvas = UIBuilder.MakeCanvas("Game Canvas", 10);
 
         // Red overlay for the flash, under the HUD and menus
@@ -102,8 +105,18 @@ public class GameUI : MonoBehaviour
     {
         if (game == null || !game.IsPlaying) return;
         flash.Flash();
+        GameAudio.Play(Sfx.Alarm);
         alertText.text = "A NEW ZOMBIE HAS ENTERED!";
         alertTimer = 2f;
+    }
+
+    // Noise ring: as big as the zombies' hearing range for that noise
+    void ShowNoise(NoiseLevel level, Vector3 position)
+    {
+        Color c = level == NoiseLevel.Low ? new Color(1f, 0.9f, 0.4f, 0.8f)
+                : level == NoiseLevel.Medium ? new Color(1f, 0.6f, 0.2f, 0.85f)
+                : new Color(1f, 0.25f, 0.2f, 0.9f);
+        WorldFx.Ring(position, Noise.HearingRange(level), c);
     }
 
     Text HudText(Transform parent, float x)
@@ -141,9 +154,17 @@ public class GameUI : MonoBehaviour
         }
     }
 
+    bool exitHintShown;
+
     void UpdateHud()
     {
         int points = bag.Points;
+        // The risk/reward moment: you can leave now, or stay for a better ranking
+        if (!exitHintShown && points >= game.pointsToWin && game.IsPlaying)
+        {
+            exitHintShown = true;
+            HudMessage.Show(game.pointsToWin + " points! The EXIT is open... or stay for a better ranking.", HudMessage.Gold);
+        }
         string pointsColor = points >= game.pointsToWin ? "#8CFF8C" : "#FFFFFF";
         pointsText.text = "POINTS  <color=" + pointsColor + ">" + points + "</color> / " + game.pointsToWin;
 
